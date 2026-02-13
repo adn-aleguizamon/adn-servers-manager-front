@@ -12,29 +12,46 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/hooks/use-sidebar";
+import { useAuth } from "@/hooks/use-auth";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface UserMenuProps {
   variant?: "sidebar" | "header";
 }
 
-// Placeholder user data — will be replaced by SSO auth context
-const mockUser = {
-  name: "Usuario ADN",
-  email: "usuario@adn.com",
-  initials: "UA",
-};
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
 
 export function UserMenu({ variant = "sidebar" }: UserMenuProps) {
   const { isCollapsed } = useSidebar();
+  const { user, isLoading, logout } = useAuth();
 
-  const handleLogout = () => {
-    // Placeholder — will redirect to SSO logout
-    console.log("Logout");
+  if (isLoading) {
+    return (
+      <div className="flex items-center gap-3 px-3 py-2.5">
+        <Skeleton className="h-8 w-8 rounded-full" />
+        {!isCollapsed && <Skeleton className="h-4 w-24" />}
+      </div>
+    );
+  }
+
+  if (!user) return null;
+
+  const initials = getInitials(user.name);
+
+  const handleLogout = async () => {
+    await logout();
   };
 
   const trigger = (
@@ -47,17 +64,17 @@ export function UserMenu({ variant = "sidebar" }: UserMenuProps) {
         )}
       >
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-semibold">
-          {mockUser.initials}
+          {initials}
         </div>
         {(!isCollapsed || variant === "header") && (
           <>
             <div className="flex flex-col items-start text-left">
               <span className="text-sm font-medium leading-none">
-                {mockUser.name}
+                {user.name}
               </span>
               {variant === "sidebar" && (
                 <span className="text-xs text-muted-foreground mt-0.5">
-                  {mockUser.email}
+                  {user.email}
                 </span>
               )}
             </div>
@@ -74,7 +91,7 @@ export function UserMenu({ variant = "sidebar" }: UserMenuProps) {
         <Tooltip delayDuration={0}>
           <TooltipTrigger asChild>{trigger}</TooltipTrigger>
           <TooltipContent side="right" sideOffset={10}>
-            {mockUser.name}
+            {user.name}
           </TooltipContent>
         </Tooltip>
       ) : (
@@ -87,9 +104,9 @@ export function UserMenu({ variant = "sidebar" }: UserMenuProps) {
       >
         <DropdownMenuLabel>
           <div className="flex flex-col">
-            <span>{mockUser.name}</span>
+            <span>{user.name}</span>
             <span className="text-xs font-normal text-muted-foreground">
-              {mockUser.email}
+              {user.email}
             </span>
           </div>
         </DropdownMenuLabel>
