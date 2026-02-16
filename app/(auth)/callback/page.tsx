@@ -44,8 +44,9 @@ export default function CallbackPage() {
           // Small delay to ensure cookies are properly set in the browser
           await new Promise((resolve) => setTimeout(resolve, 100));
 
-          // Redirect to snapshots
-          router.push("/snapshots");
+          // Use window.location.href instead of router.push to force full page reload
+          // This ensures cookies are available to the middleware on the server
+          window.location.href = "/snapshots";
         } catch (error) {
           console.error("Error during callback:", error);
           router.push("/signin");
