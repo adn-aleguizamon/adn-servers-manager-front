@@ -17,23 +17,43 @@ export default function CallbackPage() {
       const expiresIn = params.get("expires_in");
 
       if (accessToken && refreshToken) {
-        // Set tokens as cookies on the frontend domain via API route
-        await fetch("/api/auth/set-tokens", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            access_token: accessToken,
-            refresh_token: refreshToken,
-            expires_in: expiresIn,
-          }),
-        });
+        try {
+          // Set tokens as cookies on the frontend domain via API route
+          const response = await fetch("/api/auth/set-tokens", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+              expires_in: expiresIn,
+            }),
+          });
 
-        // Clean URL to remove tokens from browser history
-        window.history.replaceState({}, "", "/callback");
+          if (!response.ok) {
+            console.error("Failed to set tokens");
+            router.push("/signin");
+            return;
+          }
+
+          // Clean URL to remove tokens from browser history
+          window.history.replaceState({}, "", "/callback");
+
+          // Wait for user data to be fetched with the new tokens
+          await refreshUser();
+
+          // Small delay to ensure cookies are properly set in the browser
+          await new Promise((resolve) => setTimeout(resolve, 100));
+
+          // Redirect to snapshots
+          router.push("/snapshots");
+        } catch (error) {
+          console.error("Error during callback:", error);
+          router.push("/signin");
+        }
+      } else {
+        // No tokens in URL, redirect to signin
+        router.push("/signin");
       }
-
-      await refreshUser();
-      router.push("/snapshots");
     };
     handleCallback();
   }, [refreshUser, router]);

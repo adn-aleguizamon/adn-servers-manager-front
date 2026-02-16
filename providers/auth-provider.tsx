@@ -34,14 +34,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchUser = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/me");
+      const res = await fetch("/api/auth/me", {
+        credentials: "include",
+      });
       if (res.ok) {
         const data = await res.json();
         setUser(data);
       } else {
         setUser(null);
       }
-    } catch {
+    } catch (error) {
+      console.error("Error fetching user:", error);
       setUser(null);
     } finally {
       setIsLoading(false);

@@ -4,10 +4,15 @@ import type { NextRequest } from "next/server";
 const publicRoutes = ["/signin", "/callback"];
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
 
   const isPublicRoute = publicRoutes.some((r) => pathname.startsWith(r));
   const authToken = request.cookies.get("access_token")?.value;
+
+  // Allow callback with tokens to proceed without authentication check
+  if (pathname === "/callback" && searchParams.has("access_token")) {
+    return NextResponse.next();
+  }
 
   // If not authenticated and trying to access protected route → redirect to signin
   if (!isPublicRoute && !authToken) {
