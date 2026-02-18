@@ -7,7 +7,14 @@ export function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
   const isPublicRoute = publicRoutes.some((r) => pathname.startsWith(r));
+  const isApiAuthRoute = pathname.startsWith('/api/auth/');
   const authToken = request.cookies.get("access_token")?.value;
+
+  // Allow API auth routes to proceed without authentication check
+  // These routes handle setting/getting authentication tokens
+  if (isApiAuthRoute) {
+    return NextResponse.next();
+  }
 
   // Allow callback with tokens to proceed without authentication check
   if (pathname === "/callback" && searchParams.has("access_token")) {
