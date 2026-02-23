@@ -1,31 +1,106 @@
 'use client';
 
 import { useState } from 'react';
+import { useAuth } from '@/providers/auth-provider';
 import { useNetcupAuth } from '@/hooks/use-netcup-auth';
 import { NetcupConnectionStatus } from '@/components/snapshots/netcup-connection-status';
 import { NetcupDeviceFlowDialog } from '@/components/snapshots/netcup-device-flow-dialog';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ShieldAlert } from 'lucide-react';
 
 export default function SnapshotsPage() {
-  const { data: authStatus, isLoading } = useNetcupAuth();
+  const { user, isLoading: authLoading, login } = useAuth();
+  const { data: authStatus, isLoading: netcupLoading, error } = useNetcupAuth();
   const [showDeviceFlowDialog, setShowDeviceFlowDialog] = useState(false);
 
   const handleConnect = () => {
     setShowDeviceFlowDialog(true);
   };
 
+  // Loading state
+  if (authLoading || netcupLoading) {
+    return (
+      <div className="container mx-auto py-6">
+        <h1 className="text-2xl font-bold mb-6">Netcup Snapshots</h1>
+        <div className="animate-pulse">
+          <div className="h-4 bg-muted rounded w-1/4 mb-4"></div>
+          <div className="h-32 bg-muted rounded"></div>
+        </div>
+      </div>
+    );
+  }
+
+  // Not authenticated - redirect to login
+  if (!user) {
+    return (
+      <div className="container mx-auto py-6">
+        <h1 className="text-2xl font-bold mb-6">Netcup Snapshots</h1>
+        <Alert>
+          <ShieldAlert className="h-4 w-4" />
+          <AlertTitle>Acceso requerido</AlertTitle>
+          <AlertDescription className="mt-2">
+            <p>Debes iniciar sesión para acceder al sistema de snapshots.</p>
+            <Button onClick={login} className="mt-3">
+              Iniciar sesión
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  // Not admin - show access denied
+  if (user.role !== 'admin' && user.role !== 'superadmin') {
+    return (
+      <div className="container mx-auto py-6">
+        <h1 className="text-2xl font-bold mb-6">Netcup Snapshots</h1>
+        <Alert variant="destructive">
+          <ShieldAlert className="h-4 w-4" />
+          <AlertTitle>Acceso denegado</AlertTitle>
+          <AlertDescription className="mt-2">
+            <p>Solo los usuarios con rol de administrador pueden acceder al sistema de snapshots automáticos.</p>
+            <p className="text-sm text-muted-foreground mt-2">
+              Tu rol actual: <strong>{user.role}</strong>
+            </p>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  // Error loading Netcup status
+  if (error) {
+    return (
+      <div className="container mx-auto py-6">
+        <h1 className="text-2xl font-bold mb-6">Netcup Snapshots</h1>
+        <Alert variant="destructive">
+          <ShieldAlert className="h-4 w-4" />
+          <AlertTitle>Error de conexión</AlertTitle>
+          <AlertDescription className="mt-2">
+            <p>No se pudo verificar el estado de conexión con Netcup.</p>
+            <p className="text-sm text-muted-foreground mt-2">
+              Por favor, intenta recargar la página.
+            </p>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
   return (
     <div className="container mx-auto py-6">
       <h1 className="text-2xl font-bold mb-6">Netcup Snapshots</h1>
 
-      {!isLoading && !authStatus?.authenticated && (
+      {!authStatus?.authenticated && (
         <NetcupConnectionStatus onConnect={handleConnect} />
       )}
 
       <p className="text-muted-foreground">Dashboard de snapshots - Placeholder</p>
 
-      <NetcupDeviceFlowDialog 
-        open={showDeviceFlowDialog} 
-        onOpenChange={setShowDeviceFlowDialog} 
+      <NetcupDeviceFlowDialog
+        open={showDeviceFlowDialog}
+        onOpenChange={setShowDeviceFlowDialog}
       />
     </div>
   );
