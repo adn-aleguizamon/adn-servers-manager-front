@@ -1,34 +1,26 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from 'next/server';
 
-const publicRoutes = ["/signin", "/callback"];
+const publicRoutes = ['/signin', '/callback'];
 
 export function middleware(request: NextRequest) {
-  const { pathname, searchParams } = request.nextUrl;
+  const { pathname } = request.nextUrl;
 
-  const isPublicRoute = publicRoutes.some((r) => pathname.startsWith(r));
-  const isApiAuthRoute = pathname.startsWith('/api/auth/');
-  const authToken = request.cookies.get("access_token")?.value;
+  const isPublicRoute = publicRoutes.some(route => pathname.startsWith(route));
 
-  // Allow API auth routes to proceed without authentication check
-  // These routes handle setting/getting authentication tokens
-  if (isApiAuthRoute) {
-    return NextResponse.next();
-  }
+  // Verificar cookie de autenticación
+  // Nota: El backend setea 'access_token' como cookie HttpOnly
+  // El middleware puede verificar su existencia (no su contenido)
+  const authToken = request.cookies.get('access_token')?.value;
 
-  // Allow callback with tokens to proceed without authentication check
-  if (pathname === "/callback" && searchParams.has("access_token")) {
-    return NextResponse.next();
-  }
-
-  // If not authenticated and trying to access protected route → redirect to signin
+  // Ruta protegida sin token → redirigir a signin
   if (!isPublicRoute && !authToken) {
-    return NextResponse.redirect(new URL("/signin", request.url));
+    const url = new URL('/signin', request.url);
+    return NextResponse.redirect(url);
   }
 
-  // If authenticated and trying to access signin → redirect to snapshots
-  if (isPublicRoute && authToken && pathname !== "/callback") {
-    return NextResponse.redirect(new URL("/snapshots", request.url));
+  // Ruta pública con token → redirigir al dashboard
+  if (isPublicRoute && authToken && pathname !== '/callback') {
+    return NextResponse.redirect(new URL('/snapshots', request.url));
   }
 
   return NextResponse.next();
@@ -36,13 +28,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except:
-     * - _next/static (static files)
-     * - _next/image (image optimization)
-     * - favicon.ico
-     * - public folder files (media, etc.)
-     */
-    "/((?!_next/static|_next/image|favicon.ico|media/).*)",
+    '/((?!api|_next/static|_next/image|favicon.ico|media|.*\\..*|public).*)',
   ],
 };
