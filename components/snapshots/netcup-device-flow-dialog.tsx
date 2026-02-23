@@ -19,7 +19,7 @@ interface NetcupDeviceFlowDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-type FlowState = 'idle' | 'waiting' | 'success' | 'error' | 'expired';
+type FlowState = 'idle' | 'waiting' | 'success' | 'error' | 'expired' | 'auth-error';
 
 export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowDialogProps) {
   const queryClient = useQueryClient();
@@ -39,8 +39,9 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
       setTimeRemaining(data.expiresIn);
       setFlowState('waiting');
     },
-    onError: (error: any) => {
-      if (error.status === 401 || error.message?.includes('Unauthorized')) {
+    onError: (error: unknown) => {
+      const err = error as { status?: number; message?: string };
+      if (err.status === 401 || err.message?.includes('Unauthorized')) {
         setFlowState('auth-error');
       } else {
         toast.error('Error al iniciar el flujo de autenticación');
