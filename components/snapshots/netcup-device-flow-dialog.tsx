@@ -1,0 +1,271 @@
+'use client';
+
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Copy, ExternalLink, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { netcupAuthService } from '@/services/netcup-auth.service';
+import { toast } from 'sonner';
+
+interface NetcupDeviceFlowDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+type FlowState = 'idle' | 'waiting' | 'success' | 'error' | 'expired';
+
+export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowDialogProps) {
+  const queryClient = useQueryClient();
+  const [flowState, setFlowState] = useState<FlowState>('idle');
+  const [userCode, setUserCode] = useState('');
+  const [verificationUri, setVerificationUri] = useState('');
+  const [deviceCode, setDeviceCode] = useState('');
+  const [timeRemaining, setTimeRemaining] = useState(0);
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const startFlowMutation = useMutation({
+    mutationFn: () => netcupAuthService.startDeviceFlow(),
+    onSuccess: (data) => {
+      setUserCode(data.userCode);
+      setVerificationUri(data.verificationUri);
+      setDeviceCode(data.deviceCode);
+      setTimeRemaining(data.expiresIn);
+      setFlowState('waiting');
+    },
+    onError: () => {
+      toast.error('Error al iniciar el flujo de autenticación');
+      setFlowState('error');
+    },
+  });
+
+  const completeFlowMutation = useMutation({
+    mutationFn: () => netcupAuthService.completeDeviceFlow(deviceCode),
+    onSuccess: (data) => {
+      if (data.authenticated) {
+        setFlowState('success');
+        queryClient.invalidateQueries({ queryKey: ['netcup-auth-status'] });
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+      }
+    },
+    onError: () => {
+    },
+  });
+
+  const copyToClipboard = useCallback(() => {
+    navigator.clipboard.writeText(userCode);
+    toast.success('Código copiado al portapapeles');
+  }, [userCode]);
+
+  const openVerificationUrl = useCallback(() => {
+    window.open(verificationUri, '_blank');
+  }, [verificationUri]);
+
+  useEffect(() => {
+    if (flowState === 'waiting' && deviceCode) {
+      const interval = setInterval(() => {
+        completeFlowMutation.mutate();
+      }, 5000);
+      pollingIntervalRef.current = interval;
+
+      return () => {
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+      };
+    }
+  }, [flowState, deviceCode, completeFlowMutation]);
+
+  useEffect(() => {
+    if (flowState === 'waiting' && timeRemaining > 0) {
+      const timer = setInterval(() => {
+        setTimeRemaining((prev) => {
+          if (prev <= 1) {
+            setFlowState('expired');
+            if (pollingIntervalRef.current) {
+              clearInterval(pollingIntervalRef.current);
+              pollingIntervalRef.current = null;
+            }
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+
+      return () => clearInterval(timer);
+    }
+  }, [flowState, timeRemaining]);
+
+  useEffect(() => {
+    if (open && flowState === 'idle') {
+      startFlowMutation.mutate();
+    }
+  }, [open, flowState, startFlowMutation]);
+
+  const handleClose = () => {
+    if (pollingIntervalRef.current) {
+      clearInterval(pollingIntervalRef.current);
+      pollingIntervalRef.current = null;
+    }
+    setFlowState('idle');
+    setUserCode('');
+    setVerificationUri('');
+    setDeviceCode('');
+    setTimeRemaining(0);
+    onOpenChange(false);
+  };
+
+  const handleRetry = () => {
+    setFlowState('idle');
+    startFlowMutation.mutate();
+  };
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Conectar con Netcup</DialogTitle>
+          <DialogDescription>
+            {flowState === 'success' && 'Conexión exitosa con Netcup'}
+            {flowState === 'waiting' && 'Sigue los pasos para conectar tu cuenta'}
+            {flowState === 'expired' && 'El código ha expirado'}
+            {flowState === 'error' && 'Error al conectar con Netcup'}
+          </DialogDescription>
+        </DialogHeader>
+
+        {startFlowMutation.isPending && (
+          <div className="flex flex-col items-center justify-center py-8 gap-4">
+            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">Iniciando flujo de autenticación...</p>
+          </div>
+        )}
+
+        {flowState === 'waiting' && (
+          <div className="space-y-4">
+            <div>
+              <p className="text-sm font-medium mb-2">1. Copia este código:</p>
+              <div className="flex items-center gap-2">
+                <div className="flex-1 bg-muted px-4 py-3 rounded-md font-mono text-lg text-center">
+                  {userCode}
+                </div>
+                <Button onClick={copyToClipboard} variant="outline" size="icon">
+                  <Copy className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
+            <div>
+              <p className="text-sm font-medium mb-2">2. Ve a la página de verificación de Netcup:</p>
+              <Button onClick={openVerificationUrl} variant="outline" className="w-full" size="sm">
+                <ExternalLink className="h-4 w-4 mr-2" />
+                Abrir Netcup SCP
+              </Button>
+              <p className="text-xs text-muted-foreground mt-1 break-all">{verificationUri}</p>
+            </div>
+
+            <div>
+              <p className="text-sm font-medium">3. Ingresa el código y autoriza la aplicación</p>
+            </div>
+
+            <div className="flex items-center justify-between pt-4 border-t">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Esperando autorización...</span>
+              </div>
+              <span className="text-sm font-medium">
+                Expira en {formatTime(timeRemaining)}
+              </span>
+            </div>
+
+            <Button onClick={handleClose} variant="outline" className="w-full">
+              Cancelar
+            </Button>
+          </div>
+        )}
+
+        {flowState === 'success' && (
+          <div className="space-y-4">
+            <div className="flex flex-col items-center justify-center py-6 gap-4">
+              <CheckCircle2 className="h-16 w-16 text-green-500" />
+              <div className="text-center">
+                <p className="font-medium text-lg">¡Conexión exitosa!</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Tu cuenta de Netcup está conectada.
+                  <br />
+                  Los snapshots automáticos están listos.
+                </p>
+              </div>
+            </div>
+            <Button onClick={handleClose} className="w-full">
+              Cerrar
+            </Button>
+          </div>
+        )}
+
+        {flowState === 'expired' && (
+          <div className="space-y-4">
+            <div className="flex flex-col items-center justify-center py-6 gap-4">
+              <XCircle className="h-16 w-16 text-destructive" />
+              <div className="text-center">
+                <p className="font-medium text-lg">Código expirado</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  El código de verificación ha expirado.
+                  <br />
+                  Por favor, intenta nuevamente.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleRetry} className="flex-1">
+                Reintentar
+              </Button>
+              <Button onClick={handleClose} variant="outline" className="flex-1">
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {flowState === 'error' && (
+          <div className="space-y-4">
+            <div className="flex flex-col items-center justify-center py-6 gap-4">
+              <XCircle className="h-16 w-16 text-destructive" />
+              <div className="text-center">
+                <p className="font-medium text-lg">Error de conexión</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  No se pudo iniciar el flujo de autenticación.
+                  <br />
+                  Por favor, intenta nuevamente.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleRetry} className="flex-1">
+                Reintentar
+              </Button>
+              <Button onClick={handleClose} variant="outline" className="flex-1">
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
