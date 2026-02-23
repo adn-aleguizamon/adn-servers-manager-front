@@ -1,5 +1,3 @@
-import { api } from './api';
-
 export interface NetcupAuthStatus {
   authenticated: boolean;
   expiresAt?: string;
@@ -18,13 +16,38 @@ export interface DeviceFlowCompleteResponse {
   authenticated?: boolean;
 }
 
+async function fetchProxy<T>(path: string, options?: RequestInit): Promise<T> {
+  const res = await fetch(path, {
+    ...options,
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...options?.headers,
+    },
+  });
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ message: 'Error desconocido' }));
+    throw { status: res.status, message: error.message || 'Error del servidor' };
+  }
+
+  return res.json();
+}
+
 export const netcupAuthService = {
-  getStatus: () => api.get<NetcupAuthStatus>('/api/netcup/auth/status'),
+  getStatus: () => fetchProxy<NetcupAuthStatus>('/api/netcup/auth/status'),
   
-  startDeviceFlow: () => api.post<DeviceFlowStartResponse>('/api/netcup/auth/device-flow/start'),
+  startDeviceFlow: () => fetchProxy<DeviceFlowStartResponse>('/api/netcup/auth/device-flow/start', {
+    method: 'POST',
+  }),
   
   completeDeviceFlow: (deviceCode: string) => 
-    api.post<DeviceFlowCompleteResponse>('/api/netcup/auth/device-flow/complete', { deviceCode }),
+    fetchProxy<DeviceFlowCompleteResponse>('/api/netcup/auth/device-flow/complete', {
+      method: 'POST',
+      body: JSON.stringify({ deviceCode }),
+    }),
   
-  revoke: () => api.post<{ success: boolean }>('/api/netcup/auth/revoke'),
+  revoke: () => fetchProxy<{ success: boolean }>('/api/netcup/auth/revoke', {
+    method: 'POST',
+  }),
 };
