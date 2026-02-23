@@ -11,7 +11,10 @@ import { ShieldAlert } from 'lucide-react';
 
 export default function SnapshotsPage() {
   const { user, isLoading: authLoading, login } = useAuth();
-  const { data: authStatus, isLoading: netcupLoading, error } = useNetcupAuth();
+  const isAdmin = user?.role === 'admin' || user?.role === 'superadmin';
+  const { data: authStatus, isLoading: netcupLoading, error } = useNetcupAuth({
+    enabled: !!user && isAdmin,
+  });
   const [showDeviceFlowDialog, setShowDeviceFlowDialog] = useState(false);
 
   const handleConnect = () => {
