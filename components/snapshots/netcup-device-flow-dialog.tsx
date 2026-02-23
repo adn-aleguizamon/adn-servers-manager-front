@@ -39,9 +39,13 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
       setTimeRemaining(data.expiresIn);
       setFlowState('waiting');
     },
-    onError: () => {
-      toast.error('Error al iniciar el flujo de autenticación');
-      setFlowState('error');
+    onError: (error: any) => {
+      if (error.status === 401 || error.message?.includes('Unauthorized')) {
+        setFlowState('auth-error');
+      } else {
+        toast.error('Error al iniciar el flujo de autenticación');
+        setFlowState('error');
+      }
     },
   });
 
@@ -242,25 +246,28 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
           </div>
         )}
 
-        {flowState === 'error' && (
+        {flowState === 'auth-error' && (
           <div className="space-y-4">
             <div className="flex flex-col items-center justify-center py-6 gap-4">
               <XCircle className="h-16 w-16 text-destructive" />
               <div className="text-center">
-                <p className="font-medium text-lg">Error de conexión</p>
+                <p className="font-medium text-lg">Autenticación requerida</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  No se pudo iniciar el flujo de autenticación.
+                  Tu sesión ha expirado o no tienes permisos suficientes.
                   <br />
-                  Por favor, intenta nuevamente.
+                  Por favor, inicia sesión nuevamente.
                 </p>
               </div>
             </div>
             <div className="flex gap-2">
-              <Button onClick={handleRetry} className="flex-1">
-                Reintentar
+              <Button
+                onClick={() => window.location.href = '/signin'}
+                className="flex-1"
+              >
+                Iniciar sesión
               </Button>
               <Button onClick={handleClose} variant="outline" className="flex-1">
-                Cancelar
+                Cerrar
               </Button>
             </div>
           </div>
