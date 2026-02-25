@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Copy, ExternalLink, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import {
@@ -28,7 +28,6 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
   const [verificationUri, setVerificationUri] = useState('');
   const [deviceCode, setDeviceCode] = useState('');
   const [timeRemaining, setTimeRemaining] = useState(0);
-  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const startFlowMutation = useMutation({
     mutationFn: () => netcupAuthService.startDeviceFlow(),
@@ -52,17 +51,21 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
 
   const completeFlowMutation = useMutation({
     mutationFn: () => netcupAuthService.completeDeviceFlow(deviceCode),
-    onSuccess: (data) => {
-      if (data.authenticated) {
-        setFlowState('success');
-        queryClient.invalidateQueries({ queryKey: ['netcup-auth-status'] });
-        if (pollingIntervalRef.current) {
-          clearInterval(pollingIntervalRef.current);
-          pollingIntervalRef.current = null;
-        }
-      }
+    onSuccess: () => {
+      setFlowState('success');
+      queryClient.invalidateQueries({ queryKey: ['netcup-auth-status'] });
     },
-    onError: () => {
+    onError: (error: unknown) => {
+      const err = error as { status?: number; message?: string };
+      if (err.message?.includes('expirado')) {
+        setFlowState('expired');
+      } else if (err.message?.includes('rechazó')) {
+        toast.error('Autorización rechazada por el usuario');
+        setFlowState('error');
+      } else {
+        toast.error('Error al completar la autenticación');
+        setFlowState('error');
+      }
     },
   });
 
@@ -76,18 +79,8 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
   }, [verificationUri]);
 
   useEffect(() => {
-    if (flowState === 'waiting' && deviceCode) {
-      const interval = setInterval(() => {
-        completeFlowMutation.mutate();
-      }, 5000);
-      pollingIntervalRef.current = interval;
-
-      return () => {
-        if (pollingIntervalRef.current) {
-          clearInterval(pollingIntervalRef.current);
-          pollingIntervalRef.current = null;
-        }
-      };
+    if (flowState === 'waiting' && deviceCode && !completeFlowMutation.isPending) {
+      completeFlowMutation.mutate();
     }
   }, [flowState, deviceCode, completeFlowMutation]);
 
@@ -97,10 +90,6 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
         setTimeRemaining((prev) => {
           if (prev <= 1) {
             setFlowState('expired');
-            if (pollingIntervalRef.current) {
-              clearInterval(pollingIntervalRef.current);
-              pollingIntervalRef.current = null;
-            }
             return 0;
           }
           return prev - 1;
@@ -118,10 +107,6 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
   }, [open, flowState, startFlowMutation]);
 
   const handleClose = () => {
-    if (pollingIntervalRef.current) {
-      clearInterval(pollingIntervalRef.current);
-      pollingIntervalRef.current = null;
-    }
     setFlowState('idle');
     setUserCode('');
     setVerificationUri('');
