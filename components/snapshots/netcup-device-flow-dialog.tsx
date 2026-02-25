@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Copy, ExternalLink, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import {
@@ -28,6 +28,8 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
   const [verificationUri, setVerificationUri] = useState('');
   const [deviceCode, setDeviceCode] = useState('');
   const [timeRemaining, setTimeRemaining] = useState(0);
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const hasStartedRef = useRef(false);
 
   const startFlowMutation = useMutation({
     mutationFn: () => netcupAuthService.startDeviceFlow(),
@@ -51,12 +53,26 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
 
   const completeFlowMutation = useMutation({
     mutationFn: () => netcupAuthService.completeDeviceFlow(deviceCode),
-    onSuccess: () => {
-      setFlowState('success');
-      queryClient.invalidateQueries({ queryKey: ['netcup-auth-status'] });
+    onSuccess: (data) => {
+      // Backend responde con { status: 'success' | 'pending' | 'slow_down', message?: string }
+      if (data.status === 'success') {
+        // Usuario autorizó exitosamente
+        setFlowState('success');
+        queryClient.invalidateQueries({ queryKey: ['netcup-auth-status'] });
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+      }
+      // Si es 'pending' o 'slow_down', el polling continúa automáticamente
     },
     onError: (error: unknown) => {
       const err = error as { status?: number; message?: string };
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+        pollingIntervalRef.current = null;
+      }
+      
       if (err.message?.includes('expirado')) {
         setFlowState('expired');
       } else if (err.message?.includes('rechazó')) {
@@ -78,18 +94,39 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
     window.open(verificationUri, '_blank');
   }, [verificationUri]);
 
+  // Client-side polling: check every 5 seconds if user has authorized
   useEffect(() => {
-    if (flowState === 'waiting' && deviceCode && !completeFlowMutation.isPending) {
+    if (flowState === 'waiting' && deviceCode) {
+      // Start polling immediately
       completeFlowMutation.mutate();
+      
+      // Then poll every 5 seconds
+      const interval = setInterval(() => {
+        completeFlowMutation.mutate();
+      }, 5000);
+      
+      pollingIntervalRef.current = interval;
+
+      return () => {
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+      };
     }
   }, [flowState, deviceCode, completeFlowMutation]);
 
+  // Countdown timer
   useEffect(() => {
     if (flowState === 'waiting' && timeRemaining > 0) {
       const timer = setInterval(() => {
         setTimeRemaining((prev) => {
           if (prev <= 1) {
             setFlowState('expired');
+            if (pollingIntervalRef.current) {
+              clearInterval(pollingIntervalRef.current);
+              pollingIntervalRef.current = null;
+            }
             return 0;
           }
           return prev - 1;
@@ -100,13 +137,25 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
     }
   }, [flowState, timeRemaining]);
 
+  // Start the flow when dialog opens (only once)
   useEffect(() => {
-    if (open && flowState === 'idle') {
+    if (open && flowState === 'idle' && !hasStartedRef.current) {
+      hasStartedRef.current = true;
       startFlowMutation.mutate();
+    }
+    
+    // Reset when dialog closes
+    if (!open) {
+      hasStartedRef.current = false;
     }
   }, [open, flowState, startFlowMutation]);
 
   const handleClose = () => {
+    if (pollingIntervalRef.current) {
+      clearInterval(pollingIntervalRef.current);
+      pollingIntervalRef.current = null;
+    }
+    hasStartedRef.current = false;
     setFlowState('idle');
     setUserCode('');
     setVerificationUri('');
@@ -116,8 +165,8 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
   };
 
   const handleRetry = () => {
+    hasStartedRef.current = false;
     setFlowState('idle');
-    startFlowMutation.mutate();
   };
 
   const formatTime = (seconds: number) => {

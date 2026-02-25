@@ -12,8 +12,8 @@ export interface DeviceFlowStartResponse {
 }
 
 export interface DeviceFlowCompleteResponse {
-  success: boolean;
-  authenticated?: boolean;
+  status: 'success' | 'pending' | 'slow_down';
+  message?: string;
 }
 
 async function fetchProxy<T>(path: string, options?: RequestInit): Promise<T> {
