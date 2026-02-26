@@ -5,6 +5,7 @@ import { ConfigCard } from './config-card';
 import { Button } from '@/components/ui/button';
 import { Plus, Server } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import Link from 'next/link';
 
 export function ConfigList() {
   const { data, isLoading, error } = useSnapshotConfigs();
@@ -40,10 +41,12 @@ export function ConfigList() {
         <h2 className="text-xl font-semibold">
           Servidores configurados ({configs.length})
         </h2>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Agregar servidor
-        </Button>
+        <Link href="/snapshots/configs/new">
+          <Button>
+            <Plus className="h-4 w-4 mr-2" />
+            Agregar servidor
+          </Button>
+        </Link>
       </div>
 
       {configs.length === 0 ? (
@@ -52,10 +55,12 @@ export function ConfigList() {
           <p className="text-muted-foreground mb-4">
             No hay servidores configurados. Agrega uno para comenzar.
           </p>
-          <Button>
-            <Plus className="h-4 w-4 mr-2" />
-            Agregar servidor
-          </Button>
+          <Link href="/snapshots/configs/new">
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Agregar servidor
+            </Button>
+          </Link>
         </div>
       ) : (
         <div className="space-y-4">
