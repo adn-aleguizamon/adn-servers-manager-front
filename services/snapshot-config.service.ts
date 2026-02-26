@@ -67,7 +67,8 @@ export interface SnapshotConfigsResponse {
 export const snapshotConfigService = {
   list: () =>
     api.get<SnapshotConfigsResponse>('/api/snapshot-configs'),
-  getById: (id: string) => api.get<SnapshotConfig>(`/api/snapshot-configs/${id}`),
+  getById: (id: string) => 
+    api.get<SnapshotConfig>(`/api/snapshot-configs/${id}`),
   create: (data: CreateSnapshotConfigDto) =>
     api.post<SnapshotConfig>('/api/snapshot-configs', data),
   update: (id: string, data: UpdateSnapshotConfigDto) =>
