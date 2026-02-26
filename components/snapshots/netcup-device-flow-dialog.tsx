@@ -28,6 +28,7 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
   const [verificationUri, setVerificationUri] = useState('');
   const [deviceCode, setDeviceCode] = useState('');
   const [timeRemaining, setTimeRemaining] = useState(0);
+  const [pollingInterval, setPollingInterval] = useState(5000); // Start with 5 seconds
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const hasStartedRef = useRef(false);
 
@@ -63,8 +64,12 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
           clearInterval(pollingIntervalRef.current);
           pollingIntervalRef.current = null;
         }
+      } else if (data.status === 'slow_down') {
+        // Netcup pide que reduzcamos la frecuencia de polling
+        setPollingInterval(10000); // Aumentar a 10 segundos
+      } else if (data.status === 'pending') {
+        // Mantener el intervalo actual
       }
-      // Si es 'pending' o 'slow_down', el polling continúa automáticamente
     },
     onError: (error: unknown) => {
       const err = error as { status?: number; message?: string };
@@ -94,27 +99,30 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
     window.open(verificationUri, '_blank');
   }, [verificationUri]);
 
-  // Client-side polling: check every 5 seconds if user has authorized
+  // Client-side polling: check if user has authorized
   useEffect(() => {
-    if (flowState === 'waiting' && deviceCode) {
-      // Start polling immediately
-      completeFlowMutation.mutate();
-      
-      // Then poll every 5 seconds
-      const interval = setInterval(() => {
-        completeFlowMutation.mutate();
-      }, 5000);
-      
-      pollingIntervalRef.current = interval;
-
-      return () => {
-        if (pollingIntervalRef.current) {
-          clearInterval(pollingIntervalRef.current);
-          pollingIntervalRef.current = null;
-        }
-      };
+    if (flowState !== 'waiting' || !deviceCode) {
+      return;
     }
-  }, [flowState, deviceCode, completeFlowMutation]);
+
+    // Start polling immediately
+    completeFlowMutation.mutate();
+    
+    // Then poll at the current interval
+    const interval = setInterval(() => {
+      completeFlowMutation.mutate();
+    }, pollingInterval);
+    
+    pollingIntervalRef.current = interval;
+
+    return () => {
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+        pollingIntervalRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flowState, deviceCode, pollingInterval]);
 
   // Countdown timer
   useEffect(() => {
@@ -161,11 +169,13 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
     setVerificationUri('');
     setDeviceCode('');
     setTimeRemaining(0);
+    setPollingInterval(5000); // Reset to default
     onOpenChange(false);
   };
 
   const handleRetry = () => {
     hasStartedRef.current = false;
+    setPollingInterval(5000); // Reset to default
     setFlowState('idle');
   };
 
