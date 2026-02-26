@@ -5,8 +5,11 @@ import { useAuth } from '@/providers/auth-provider';
 import { useNetcupAuth } from '@/hooks/use-netcup-auth';
 import { NetcupConnectionStatus } from '@/components/snapshots/netcup-connection-status';
 import { NetcupDeviceFlowDialog } from '@/components/snapshots/netcup-device-flow-dialog';
+import { ExecutionList } from '@/components/snapshots/execution-list';
+import { ConfigList } from '@/components/snapshots/config-list';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ShieldAlert } from 'lucide-react';
 
 export default function SnapshotsPage() {
@@ -99,7 +102,18 @@ export default function SnapshotsPage() {
         <NetcupConnectionStatus onConnect={handleConnect} />
       )}
 
-      <p className="text-muted-foreground">Dashboard de snapshots - Placeholder</p>
+      <Tabs defaultValue="executions" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="executions">Ejecuciones</TabsTrigger>
+          <TabsTrigger value="configurations">Configuraciones</TabsTrigger>
+        </TabsList>
+        <TabsContent value="executions">
+          <ExecutionList />
+        </TabsContent>
+        <TabsContent value="configurations">
+          <ConfigList />
+        </TabsContent>
+      </Tabs>
 
       <NetcupDeviceFlowDialog
         open={showDeviceFlowDialog}

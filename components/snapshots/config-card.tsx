@@ -1,0 +1,216 @@
+'use client';
+
+import { SnapshotConfig } from '@/services/snapshot-config.service';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Server, Pause, Play, Edit, Trash2, MoreVertical } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
+import cronstrue from 'cronstrue/i18n';
+import { useToggleSnapshotConfig, useDeleteSnapshotConfig } from '@/hooks/use-snapshot-configs';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { useState } from 'react';
+
+interface ConfigCardProps {
+  config: SnapshotConfig;
+}
+
+export function ConfigCard({ config }: ConfigCardProps) {
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const toggleMutation = useToggleSnapshotConfig();
+  const deleteMutation = useDeleteSnapshotConfig();
+
+  const handleToggle = () => {
+    toggleMutation.mutate(config.id);
+  };
+
+  const handleDelete = () => {
+    deleteMutation.mutate(config.id);
+    setShowDeleteDialog(false);
+  };
+
+  const getCronDescription = () => {
+    try {
+      return cronstrue.toString(config.schedule, { locale: 'es' });
+    } catch {
+      return config.schedule;
+    }
+  };
+
+  const getLastExecutionText = () => {
+    if (!config.lastExecution) return 'Sin ejecuciones';
+
+    const statusIcon = config.lastExecution.status === 'COMPLETED' ? '✅' : '❌';
+    const timeAgo = config.lastExecution.completedAt
+      ? formatDistanceToNow(new Date(config.lastExecution.completedAt), {
+          addSuffix: true,
+          locale: es,
+        })
+      : 'en progreso';
+
+    return `${statusIcon} ${timeAgo}`;
+  };
+
+  const getNextExecutionText = () => {
+    if (!config.enabled) return 'pausado';
+    if (!config.nextExecutionAt) return 'calculando...';
+
+    return `en ${formatDistanceToNow(new Date(config.nextExecutionAt), { locale: es })}`;
+  };
+
+  const getSnapshotTypeText = () => {
+    const parts = [];
+    parts.push(config.diskName);
+    parts.push(config.onlineSnapshot ? 'Online' : 'Offline');
+    if (config.shutdownBefore && config.startupAfter) {
+      parts.push('Shutdown+Start');
+    } else if (config.shutdownBefore) {
+      parts.push('Shutdown');
+    } else if (config.startupAfter) {
+      parts.push('Start');
+    }
+    return parts.join(' | ');
+  };
+
+  return (
+    <>
+      <Card>
+        <CardContent className="pt-6">
+          <div className="space-y-3">
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-2">
+                <Server className="h-5 w-5 text-muted-foreground" />
+                <div>
+                  <h3 className="font-semibold">
+                    {config.netcupServerName} ({config.netcupServerId})
+                  </h3>
+                </div>
+              </div>
+              <Badge variant={config.enabled ? 'default' : 'secondary'}>
+                {config.enabled ? '🟢 Activo' : '🟡 Pausado'}
+              </Badge>
+            </div>
+
+            <div className="text-sm space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Cron:</span>
+                <span className="font-mono text-xs">{config.schedule}</span>
+              </div>
+              <div className="text-muted-foreground">
+                {getCronDescription()}
+              </div>
+            </div>
+
+            <div className="text-sm">
+              <span className="text-muted-foreground">Configuración: </span>
+              <span>{getSnapshotTypeText()}</span>
+            </div>
+
+            <div className="text-sm">
+              <span className="text-muted-foreground">Retención: </span>
+              <span>
+                {config.retentionDays} días / máx {config.maxSnapshots} snapshots
+              </span>
+            </div>
+
+            <div className="text-sm space-y-1">
+              <div>
+                <span className="text-muted-foreground">Último: </span>
+                <span>{getLastExecutionText()}</span>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Próximo: </span>
+                <span>{getNextExecutionText()}</span>
+              </div>
+            </div>
+
+            {config.description && (
+              <div className="text-sm text-muted-foreground italic">
+                {config.description}
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleToggle}
+                disabled={toggleMutation.isPending}
+              >
+                {config.enabled ? (
+                  <>
+                    <Pause className="h-4 w-4 mr-1" />
+                    Pausar
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-4 w-4 mr-1" />
+                    Reanudar
+                  </>
+                )}
+              </Button>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem>
+                    <Edit className="h-4 w-4 mr-2" />
+                    Editar
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="text-destructive"
+                    onClick={() => setShowDeleteDialog(true)}
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Eliminar
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar configuración?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción no se puede deshacer. Se eliminará la configuración de snapshots
+              automáticos para el servidor <strong>{config.netcupServerName}</strong>.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
