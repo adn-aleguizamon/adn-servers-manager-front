@@ -11,8 +11,14 @@ import {
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import cronstrue from 'cronstrue/i18n';
-import { addDays, format } from 'date-fns';
+import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { Calendar } from 'lucide-react';
+
+import cronParser from 'cron-parser';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const parseExpression = (cronParser as any).parseExpression || cronParser;
 
 interface CronBuilderProps {
   value: string;
@@ -25,9 +31,12 @@ type Frequency = 'daily' | 'weekly' | 'monthly' | 'custom';
 
 const TIMEZONES = [
   { value: 'America/Caracas', label: 'Caracas (VET)' },
+  { value: 'America/Bogota', label: 'Bogotá (COT)' },
+  { value: 'America/Lima', label: 'Lima (PET)' },
+  { value: 'America/Santiago', label: 'Santiago (CLT)' },
+  { value: 'America/Buenos_Aires', label: 'Buenos Aires (ART)' },
+  { value: 'America/Mexico_City', label: 'Ciudad de México (CST)' },
   { value: 'America/New_York', label: 'New York (EST)' },
-  { value: 'America/Los_Angeles', label: 'Los Angeles (PST)' },
-  { value: 'Europe/Madrid', label: 'Madrid (CET)' },
   { value: 'UTC', label: 'UTC' },
 ];
 
@@ -41,43 +50,73 @@ const WEEKDAYS = [
   { value: '0', label: 'Domingo' },
 ];
 
+const parseInitialValue = (cronValue: string) => {
+  const parts = cronValue.split(' ');
+  if (parts.length !== 5) {
+    return {
+      frequency: 'daily' as Frequency,
+      hour: '2',
+      minute: '0',
+      dayOfWeek: '1',
+      dayOfMonth: '1',
+      customCron: '',
+    };
+  }
+
+  const [min, hr, day, , dow] = parts;
+
+  if (day === '*' && dow === '*') {
+    return {
+      frequency: 'daily' as Frequency,
+      hour: hr,
+      minute: min,
+      dayOfWeek: '1',
+      dayOfMonth: '1',
+      customCron: '',
+    };
+  } else if (day === '*' && dow !== '*') {
+    return {
+      frequency: 'weekly' as Frequency,
+      hour: hr,
+      minute: min,
+      dayOfWeek: dow,
+      dayOfMonth: '1',
+      customCron: '',
+    };
+  } else if (day !== '*' && dow === '*') {
+    return {
+      frequency: 'monthly' as Frequency,
+      hour: hr,
+      minute: min,
+      dayOfWeek: '1',
+      dayOfMonth: day,
+      customCron: '',
+    };
+  } else {
+    return {
+      frequency: 'custom' as Frequency,
+      hour: '2',
+      minute: '0',
+      dayOfWeek: '1',
+      dayOfMonth: '1',
+      customCron: cronValue,
+    };
+  }
+};
+
 export function CronBuilder({
   value,
   timezone,
   onValueChange,
   onTimezoneChange,
 }: CronBuilderProps) {
-  const [frequency, setFrequency] = useState<Frequency>('daily');
-  const [hour, setHour] = useState('2');
-  const [minute, setMinute] = useState('0');
-  const [dayOfWeek, setDayOfWeek] = useState('1');
-  const [dayOfMonth, setDayOfMonth] = useState('1');
-  const [customCron, setCustomCron] = useState('');
-
-  useEffect(() => {
-    if (!value || value === customCron) return;
-
-    const parts = value.split(' ');
-    if (parts.length !== 5) return;
-
-    const [min, hr, day, , dow] = parts;
-
-    setMinute(min);
-    setHour(hr);
-
-    if (day === '*' && dow === '*') {
-      setFrequency('daily');
-    } else if (day === '*' && dow !== '*') {
-      setFrequency('weekly');
-      setDayOfWeek(dow);
-    } else if (day !== '*' && dow === '*') {
-      setFrequency('monthly');
-      setDayOfMonth(day);
-    } else {
-      setFrequency('custom');
-      setCustomCron(value);
-    }
-  }, [value, customCron]);
+  const initialState = parseInitialValue(value || '0 2 * * *');
+  const [frequency, setFrequency] = useState<Frequency>(initialState.frequency);
+  const [hour, setHour] = useState(initialState.hour);
+  const [minute, setMinute] = useState(initialState.minute);
+  const [dayOfWeek, setDayOfWeek] = useState(initialState.dayOfWeek);
+  const [dayOfMonth, setDayOfMonth] = useState(initialState.dayOfMonth);
+  const [customCron, setCustomCron] = useState(initialState.customCron);
 
   useEffect(() => {
     let newCron = '';
@@ -102,41 +141,37 @@ export function CronBuilder({
     }
   }, [frequency, hour, minute, dayOfWeek, dayOfMonth, customCron, value, onValueChange]);
 
-  const getNextExecutions = (cronExpression: string): string[] => {
+  const isValidCron = (cron: string): boolean => {
     try {
-      const now = new Date();
-      const executions: string[] = [];
-      const [min, hr, day, month, dow] = cronExpression.split(' ');
+      parseExpression(cron);
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
+  const getNextExecutions = (cronExpression: string, tz: string): string[] => {
+    try {
+      const interval = parseExpression(cronExpression, {
+        tz: tz,
+        currentDate: new Date(),
+      });
+
+      const nextDates: string[] = [];
       for (let i = 0; i < 3; i++) {
-        const nextDate = addDays(now, i);
-        const nextHour = parseInt(hr);
-        const nextMinute = parseInt(min);
-
-        nextDate.setHours(nextHour, nextMinute, 0, 0);
-
-        if (frequency === 'weekly') {
-          const targetDay = parseInt(dow);
-          const currentDay = nextDate.getDay();
-          const daysUntilTarget = (targetDay - currentDay + 7) % 7;
-          nextDate.setDate(nextDate.getDate() + daysUntilTarget + i * 7);
-        } else if (frequency === 'monthly') {
-          nextDate.setDate(parseInt(day));
-          nextDate.setMonth(now.getMonth() + i);
-        }
-
-        executions.push(
-          format(nextDate, "dd/MM/yyyy HH:mm 'hs'", { locale: es })
+        const nextDate = interval.next().toDate();
+        nextDates.push(
+          format(nextDate, "dd/MM/yyyy hh:mm a", { locale: es })
         );
       }
 
-      return executions;
+      return nextDates;
     } catch {
       return [];
     }
   };
 
-  const nextExecutions = getNextExecutions(value);
+  const nextExecutions = getNextExecutions(value, timezone);
 
   let cronDescription = '';
   try {
@@ -181,21 +216,39 @@ export function CronBuilder({
       </div>
 
       {frequency !== 'custom' && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="hour">Hora</Label>
-            <Select value={hour} onValueChange={setHour}>
-              <SelectTrigger id="hour">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {Array.from({ length: 24 }, (_, i) => (
-                  <SelectItem key={i} value={i.toString()}>
-                    {i.toString().padStart(2, '0')}:00
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="hour">Hora</Label>
+              <Select value={hour} onValueChange={setHour}>
+                <SelectTrigger id="hour">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Array.from({ length: 24 }, (_, i) => (
+                    <SelectItem key={i} value={i.toString()}>
+                      {i.toString().padStart(2, '0')}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="minute">Minuto</Label>
+              <Select value={minute} onValueChange={setMinute}>
+                <SelectTrigger id="minute">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {['0', '15', '30', '45'].map((min) => (
+                    <SelectItem key={min} value={min}>
+                      {min.padStart(2, '0')}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {frequency === 'weekly' && (
@@ -233,7 +286,7 @@ export function CronBuilder({
               </Select>
             </div>
           )}
-        </div>
+        </>
       )}
 
       {frequency === 'custom' && (
@@ -244,7 +297,11 @@ export function CronBuilder({
             value={customCron}
             onChange={(e) => setCustomCron(e.target.value)}
             placeholder="0 2 * * *"
+            className={!isValidCron(customCron) && customCron ? 'border-destructive' : ''}
           />
+          {!isValidCron(customCron) && customCron && (
+            <p className="text-sm text-destructive">Expresión cron inválida</p>
+          )}
         </div>
       )}
 
@@ -261,7 +318,10 @@ export function CronBuilder({
           <Label>Próximas 3 ejecuciones:</Label>
           <ul className="text-sm space-y-1 text-muted-foreground">
             {nextExecutions.map((execution, index) => (
-              <li key={index}>• {execution}</li>
+              <li key={index} className="flex items-center gap-2">
+                <Calendar className="h-4 w-4" />
+                {execution}
+              </li>
             ))}
           </ul>
         </div>
