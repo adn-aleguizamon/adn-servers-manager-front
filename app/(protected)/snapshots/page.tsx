@@ -5,6 +5,7 @@ import { useAuth } from '@/providers/auth-provider';
 import { useNetcupAuth } from '@/hooks/use-netcup-auth';
 import { NetcupConnectionStatus } from '@/components/snapshots/netcup-connection-status';
 import { NetcupDeviceFlowDialog } from '@/components/snapshots/netcup-device-flow-dialog';
+import { ActiveExecutionsSection } from '@/components/snapshots/active-executions-section';
 import { ExecutionList } from '@/components/snapshots/execution-list';
 import { ConfigList } from '@/components/snapshots/config-list';
 import { Button } from '@/components/ui/button';
@@ -107,7 +108,8 @@ export default function SnapshotsPage() {
           <TabsTrigger value="executions">Ejecuciones</TabsTrigger>
           <TabsTrigger value="configurations">Configuraciones</TabsTrigger>
         </TabsList>
-        <TabsContent value="executions">
+        <TabsContent value="executions" className="space-y-6">
+          <ActiveExecutionsSection />
           <ExecutionList />
         </TabsContent>
         <TabsContent value="configurations">
