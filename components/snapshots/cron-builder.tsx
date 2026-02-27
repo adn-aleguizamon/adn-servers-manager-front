@@ -151,6 +151,10 @@ export function CronBuilder({
   };
 
   const getNextExecutions = (cronExpression: string, tz: string): string[] => {
+    if (!cronExpression || !isValidCron(cronExpression)) {
+      return [];
+    }
+
     try {
       const interval = parseExpression(cronExpression, {
         tz: tz,
@@ -171,7 +175,7 @@ export function CronBuilder({
     }
   };
 
-  const nextExecutions = getNextExecutions(value, timezone);
+  const nextExecutions = value ? getNextExecutions(value, timezone) : [];
 
   let cronDescription = '';
   try {
