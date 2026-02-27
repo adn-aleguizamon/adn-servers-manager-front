@@ -1,13 +1,12 @@
 'use client';
 
+import { ExecutionHistoryTable } from './execution-history-table';
+
 export function ExecutionList() {
   return (
     <div className="space-y-4">
-      <div className="text-center py-12 border-2 border-dashed rounded-lg">
-        <p className="text-muted-foreground">
-          Lista de ejecuciones - Placeholder hasta F-014
-        </p>
-      </div>
+      <h2 className="text-lg font-semibold">Historial de ejecuciones</h2>
+      <ExecutionHistoryTable />
     </div>
   );
 }

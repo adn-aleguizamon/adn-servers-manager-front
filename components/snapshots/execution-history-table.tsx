@@ -1,0 +1,234 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
+import { StatusBadge } from '@/components/common/status-badge';
+import { ExecutionFilters } from './execution-filters';
+import { useExecutionFilters } from '@/hooks/use-execution-filters';
+import { useSnapshotExecutions } from '@/hooks/use-snapshot-executions';
+import { formatDuration, formatSize } from '@/lib/format-utils';
+import { Clock, Calendar } from 'lucide-react';
+import type { SnapshotExecution } from '@/types/snapshot-execution';
+
+function ExecutionMobileCard({ execution, onClick }: { execution: SnapshotExecution; onClick: () => void }) {
+  const serverName = execution.config?.netcupServerName || `Server ${execution.netcupServerId}`;
+  const duration = formatDuration(execution.startedAt, execution.completedAt);
+  const size = formatSize(execution.snapshotSize);
+  const date = format(new Date(execution.startedAt), "dd/MM/yyyy HH:mm", { locale: es });
+
+  return (
+    <Card
+      className="p-4 cursor-pointer hover:bg-accent/50 transition-colors"
+      onClick={onClick}
+    >
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <h3 className="font-semibold truncate">
+              {serverName} ({execution.netcupServerId})
+            </h3>
+            <p className="text-sm text-muted-foreground truncate">
+              {execution.snapshotName || '-'}
+            </p>
+          </div>
+          <div className="text-xs text-muted-foreground shrink-0">
+            {date}
+          </div>
+        </div>
+        <div className="flex items-center gap-3 text-sm flex-wrap">
+          <StatusBadge status={execution.status} size="sm" />
+          {duration !== '-' && (
+            <span className="text-muted-foreground">
+              <Clock className="inline h-3 w-3 mr-1" />
+              {duration}
+            </span>
+          )}
+          {size !== '-' && (
+            <span className="text-muted-foreground">{size}</span>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+export function ExecutionHistoryTable() {
+  const router = useRouter();
+  const { filters, updateFilter, resetFilters } = useExecutionFilters();
+  const { data, isLoading } = useSnapshotExecutions(filters);
+
+  const handleRowClick = (executionId: string) => {
+    router.push(`/snapshots/executions/${executionId}`);
+  };
+
+  const executions = data?.data || [];
+  const pagination = data?.meta?.pagination;
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <div className="flex gap-3">
+          <Skeleton className="h-10 w-[180px]" />
+          <Skeleton className="h-10 w-[180px]" />
+          <Skeleton className="h-10 w-[180px]" />
+        </div>
+        <Skeleton className="h-[400px]" />
+      </div>
+    );
+  }
+
+  if (executions.length === 0) {
+    const hasFilters = filters.status || filters.from || filters.to;
+    return (
+      <div className="space-y-4">
+        <ExecutionFilters
+          onFilterChange={updateFilter}
+          onReset={resetFilters}
+          filters={filters}
+        />
+        <Card className="p-12">
+          <div className="text-center space-y-2">
+            <Calendar className="h-12 w-12 mx-auto text-muted-foreground/50" />
+            <p className="text-muted-foreground">
+              {hasFilters
+                ? 'No se encontraron ejecuciones con los filtros seleccionados.'
+                : 'No hay ejecuciones aún. Las ejecuciones aparecerán aquí cuando el scheduler las ejecute.'}
+            </p>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <ExecutionFilters
+        onFilterChange={updateFilter}
+        onReset={resetFilters}
+        filters={filters}
+      />
+
+      <div className="hidden md:block">
+        <Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Servidor</TableHead>
+                <TableHead>Snapshot</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead>Duración</TableHead>
+                <TableHead>Tamaño</TableHead>
+                <TableHead>Fecha</TableHead>
+                <TableHead>Trigger</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {executions.map((execution) => {
+                const serverName = execution.config?.netcupServerName || `Server ${execution.netcupServerId}`;
+                const duration = formatDuration(execution.startedAt, execution.completedAt);
+                const size = formatSize(execution.snapshotSize);
+                const date = format(new Date(execution.startedAt), "dd/MM/yyyy HH:mm", { locale: es });
+
+                return (
+                  <TableRow
+                    key={execution.id}
+                    className="cursor-pointer"
+                    onClick={() => handleRowClick(execution.id)}
+                  >
+                    <TableCell className="font-medium">
+                      <div>
+                        <div>{serverName}</div>
+                        <div className="text-xs text-muted-foreground">
+                          ({execution.netcupServerId})
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="max-w-[200px] truncate">
+                      {execution.snapshotName || '-'}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={execution.status} size="sm" />
+                    </TableCell>
+                    <TableCell>{duration}</TableCell>
+                    <TableCell>{size}</TableCell>
+                    <TableCell>{date}</TableCell>
+                    <TableCell>
+                      <Badge variant={execution.triggeredBy === 'scheduler' ? 'secondary' : 'outline'}>
+                        {execution.triggeredBy}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </Card>
+      </div>
+
+      <div className="md:hidden space-y-3">
+        {executions.map((execution) => (
+          <ExecutionMobileCard
+            key={execution.id}
+            execution={execution}
+            onClick={() => handleRowClick(execution.id)}
+          />
+        ))}
+      </div>
+
+      {pagination && pagination.totalPages > 1 && (
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-muted-foreground">
+            Mostrando {((pagination.page - 1) * pagination.limit) + 1}-
+            {Math.min(pagination.page * pagination.limit, pagination.total)} de {pagination.total}
+          </p>
+          <Pagination>
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  onClick={() => pagination.page > 1 && updateFilter('page', pagination.page - 1)}
+                  className={pagination.page === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                />
+              </PaginationItem>
+              {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
+                let pageNum: number;
+                if (pagination.totalPages <= 5) {
+                  pageNum = i + 1;
+                } else if (pagination.page <= 3) {
+                  pageNum = i + 1;
+                } else if (pagination.page >= pagination.totalPages - 2) {
+                  pageNum = pagination.totalPages - 4 + i;
+                } else {
+                  pageNum = pagination.page - 2 + i;
+                }
+                
+                return (
+                  <PaginationItem key={pageNum}>
+                    <PaginationLink
+                      onClick={() => updateFilter('page', pageNum)}
+                      isActive={pagination.page === pageNum}
+                      className="cursor-pointer"
+                    >
+                      {pageNum}
+                    </PaginationLink>
+                  </PaginationItem>
+                );
+              })}
+              <PaginationItem>
+                <PaginationNext
+                  onClick={() => pagination.page < pagination.totalPages && updateFilter('page', pagination.page + 1)}
+                  className={pagination.page === pagination.totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        </div>
+      )}
+    </div>
+  );
+}
