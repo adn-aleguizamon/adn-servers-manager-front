@@ -146,7 +146,8 @@ export function ConfigForm({ mode, initialData }: ConfigFormProps) {
     if (mode === 'create') {
       createMutation.mutate(data);
     } else {
-      updateMutation.mutate(data);
+      const { netcupServerId, ...updateData } = data;
+      updateMutation.mutate(updateData as ConfigFormData);
     }
   };
 
