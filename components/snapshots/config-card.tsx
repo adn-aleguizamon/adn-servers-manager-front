@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Server, Pause, Play, Edit, Trash2, MoreVertical } from 'lucide-react';
+import { Server, Pause, Play, Edit, Trash2, MoreVertical, Loader2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import cronstrue from 'cronstrue/i18n';
@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useState } from 'react';
 import Link from 'next/link';
+import { useAuth } from '@/hooks/use-auth';
 
 interface ConfigCardProps {
   config: SnapshotConfig;
@@ -36,6 +37,10 @@ export function ConfigCard({ config }: ConfigCardProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const toggleMutation = useToggleSnapshotConfig();
   const deleteMutation = useDeleteSnapshotConfig();
+  const { user } = useAuth();
+
+  const canEdit = ['superadmin', 'admin', 'operator'].includes(user?.role || '');
+  const canDelete = ['superadmin', 'admin'].includes(user?.role || '');
 
   const handleToggle = () => {
     toggleMutation.mutate(config.id);
@@ -148,24 +153,31 @@ export function ConfigCard({ config }: ConfigCardProps) {
             )}
 
             <div className="flex items-center justify-end gap-2 pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleToggle}
-                disabled={toggleMutation.isPending}
-              >
-                {config.enabled ? (
-                  <>
-                    <Pause className="h-4 w-4 mr-1" />
-                    Pausar
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-4 w-4 mr-1" />
-                    Reanudar
-                  </>
-                )}
-              </Button>
+              {canEdit && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleToggle}
+                  disabled={toggleMutation.isPending}
+                >
+                  {toggleMutation.isPending && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  {!toggleMutation.isPending && (
+                    config.enabled ? (
+                      <>
+                        <Pause className="h-4 w-4 mr-1" />
+                        Pausar
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-4 w-4 mr-1" />
+                        Reanudar
+                      </>
+                    )
+                  )}
+                </Button>
+              )}
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -174,19 +186,28 @@ export function ConfigCard({ config }: ConfigCardProps) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <Link href={`/snapshots/configs/${config.id}/edit`}>
-                    <DropdownMenuItem>
-                      <Edit className="h-4 w-4 mr-2" />
-                      Editar
+                  {canEdit && (
+                    <Link href={`/snapshots/configs/${config.id}/edit`}>
+                      <DropdownMenuItem>
+                        <Edit className="h-4 w-4 mr-2" />
+                        Editar
+                      </DropdownMenuItem>
+                    </Link>
+                  )}
+                  {canDelete && (
+                    <DropdownMenuItem
+                      className="text-destructive"
+                      onClick={() => setShowDeleteDialog(true)}
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Eliminar
                     </DropdownMenuItem>
-                  </Link>
-                  <DropdownMenuItem
-                    className="text-destructive"
-                    onClick={() => setShowDeleteDialog(true)}
-                  >
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Eliminar
-                  </DropdownMenuItem>
+                  )}
+                  {!canEdit && !canDelete && (
+                    <DropdownMenuItem disabled>
+                      Sin permisos
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -198,18 +219,32 @@ export function ConfigCard({ config }: ConfigCardProps) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Eliminar configuración?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta acción no se puede deshacer. Se eliminará la configuración de snapshots
-              automáticos para el servidor <strong>{config.netcupServerName}</strong>.
+            <AlertDialogDescription className="space-y-2">
+              <p>
+                Se eliminará la configuración de snapshots automáticos para el servidor{' '}
+                <strong>{config.netcupServerName} ({config.netcupServerId})</strong>.
+              </p>
+              <p>
+                Esto también eliminará el historial de ejecuciones y logs asociados.
+              </p>
+              <p className="font-semibold">
+                Esta acción no se puede deshacer.
+              </p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>
+              Cancelar
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
+              disabled={deleteMutation.isPending}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Eliminar
+              {deleteMutation.isPending && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              🗑️ Eliminar
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
