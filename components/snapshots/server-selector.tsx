@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, ChevronsUpDown, Server } from 'lucide-react';
+import { Check, ChevronsUpDown, Server, X, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,6 +25,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface ServerSelectorProps {
   value?: number;
@@ -38,13 +39,31 @@ export function ServerSelector({
   disabled,
 }: ServerSelectorProps) {
   const [open, setOpen] = useState(false);
-  const { data, isLoading } = useNetcupServers();
+  const { data, isLoading, error } = useNetcupServers();
 
   const servers = data?.data || [];
   const selectedServer = servers.find((server) => server.id === value);
 
+  const handleClear = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onValueChange(0);
+  };
+
   if (isLoading) {
     return <Skeleton className="h-10 w-full" />;
+  }
+
+  if (error) {
+    return (
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertDescription>
+          {error.message?.includes('503') || error.message?.includes('Service Unavailable')
+            ? 'Netcup no está conectado. Por favor, conecta tu cuenta de Netcup primero.'
+            : 'Error al cargar los servidores. Intenta nuevamente.'}
+        </AlertDescription>
+      </Alert>
+    );
   }
 
   return (
@@ -58,14 +77,36 @@ export function ServerSelector({
           disabled={disabled}
         >
           {selectedServer ? (
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-2 flex-1">
               <Server className="h-4 w-4" />
-              {selectedServer.nickname} ({selectedServer.id})
+              <span className="font-medium">{selectedServer.nickname} ({selectedServer.id})</span>
+              <span
+                className={cn(
+                  'text-xs px-2 py-0.5 rounded-full',
+                  selectedServer.state === 'running'
+                    ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
+                    : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                )}
+              >
+                {selectedServer.state}
+              </span>
             </span>
           ) : (
             <span className="text-muted-foreground">Buscar servidor...</span>
           )}
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <div className="flex items-center gap-1">
+            {selectedServer && !disabled && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-6 w-6 p-0 hover:bg-destructive/10"
+                onClick={handleClear}
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            )}
+            <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+          </div>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-full p-0" align="start">

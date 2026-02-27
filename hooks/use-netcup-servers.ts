@@ -6,5 +6,6 @@ export function useNetcupServers() {
   return useQuery({
     queryKey: queryKeys.netcupServers.all,
     queryFn: () => netcupServerService.list(),
+    staleTime: 60 * 1000,
   });
 }
