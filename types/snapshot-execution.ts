@@ -31,7 +31,7 @@ export interface ExecutionQueryParams {
 
 export interface SnapshotLog {
   id: string;
-  level: string;
+  level: 'info' | 'warn' | 'error' | 'debug';
   message: string;
   metadata: Record<string, unknown> | null;
   createdAt: string;

@@ -84,7 +84,7 @@ export default function ExecutionDetailPage({
 
       <ExecutionInfoCard execution={execution} />
 
-      <LogViewer logs={execution.logs} autoScroll={isActive} />
+      <LogViewer logs={execution.logs} isLive={isActive} />
     </div>
   );
 }
