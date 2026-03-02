@@ -8,13 +8,14 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 import { StatusBadge } from '@/components/common/status-badge';
+import { EmptyState } from '@/components/common/empty-state';
 import { ExecutionTableSkeleton } from './execution-table-skeleton';
 import { ErrorMessage } from '@/components/common/error-message';
 import { ExecutionFilters } from './execution-filters';
 import { useExecutionFilters } from '@/hooks/use-execution-filters';
 import { useSnapshotExecutions } from '@/hooks/use-snapshot-executions';
 import { formatDuration, formatSize } from '@/lib/format-utils';
-import { Clock, Calendar } from 'lucide-react';
+import { Clock, Search, ClipboardList } from 'lucide-react';
 import type { SnapshotExecution } from '@/types/snapshot-execution';
 
 function ExecutionMobileCard({ execution, onClick }: { execution: SnapshotExecution; onClick: () => void }) {
@@ -88,16 +89,23 @@ export function ExecutionHistoryTable() {
           onReset={resetFilters}
           filters={filters}
         />
-        <Card className="p-12">
-          <div className="text-center space-y-2">
-            <Calendar className="h-12 w-12 mx-auto text-muted-foreground/50" />
-            <p className="text-muted-foreground">
-              {hasFilters
-                ? 'No se encontraron ejecuciones con los filtros seleccionados.'
-                : 'No hay ejecuciones aún. Las ejecuciones aparecerán aquí cuando el scheduler las ejecute.'}
-            </p>
-          </div>
-        </Card>
+        {hasFilters ? (
+          <EmptyState
+            icon={<Search className="h-12 w-12" />}
+            title="No se encontraron resultados"
+            description="Intenta ajustar los filtros de búsqueda."
+            action={{
+              label: 'Limpiar filtros',
+              onClick: resetFilters,
+            }}
+          />
+        ) : (
+          <EmptyState
+            icon={<ClipboardList className="h-12 w-12" />}
+            title="No hay ejecuciones aún"
+            description="Las ejecuciones aparecerán aquí cuando el scheduler ejecute los snapshots programados."
+          />
+        )}
       </div>
     );
   }

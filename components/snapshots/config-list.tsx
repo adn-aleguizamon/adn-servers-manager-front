@@ -4,11 +4,14 @@ import { useSnapshotConfigs } from '@/hooks/use-snapshot-configs';
 import { ConfigCard } from './config-card';
 import { ConfigListSkeleton } from './config-list-skeleton';
 import { ErrorMessage } from '@/components/common/error-message';
+import { EmptyState } from '@/components/common/empty-state';
 import { Button } from '@/components/ui/button';
-import { Plus, Server } from 'lucide-react';
+import { Plus, Camera } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 export function ConfigList() {
+  const router = useRouter();
   const { data, isLoading, error, refetch } = useSnapshotConfigs();
 
   if (isLoading) {
@@ -36,18 +39,15 @@ export function ConfigList() {
       </div>
 
       {configs.length === 0 ? (
-        <div className="text-center py-12 border-2 border-dashed rounded-lg">
-          <Server className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-          <p className="text-muted-foreground mb-4">
-            No hay servidores configurados. Agrega uno para comenzar.
-          </p>
-          <Link href="/snapshots/configs/new">
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              Agregar servidor
-            </Button>
-          </Link>
-        </div>
+        <EmptyState
+          icon={<Camera className="h-12 w-12" />}
+          title="No hay servidores configurados"
+          description="Agrega un servidor para comenzar a generar snapshots automáticos."
+          action={{
+            label: 'Agregar servidor',
+            onClick: () => router.push('/snapshots/configs/new'),
+          }}
+        />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {configs.map((config) => (

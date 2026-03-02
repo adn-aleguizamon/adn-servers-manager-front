@@ -10,10 +10,11 @@ import { ActiveExecutionsSection } from '@/components/snapshots/active-execution
 import { ExecutionList } from '@/components/snapshots/execution-list';
 import { ConfigList } from '@/components/snapshots/config-list';
 import { ErrorBoundary } from '@/components/common/error-boundary';
+import { EmptyState } from '@/components/common/empty-state';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert, Link as LinkIcon } from 'lucide-react';
 
 export default function SnapshotsPage() {
   const { user, isLoading: authLoading, login } = useAuth();
@@ -103,29 +104,42 @@ export default function SnapshotsPage() {
     <div className="container mx-auto py-6">
       <h1 className="text-2xl font-bold mb-6">Netcup Snapshots</h1>
 
-      {!authStatus?.authenticated && (
-        <NetcupConnectionStatus onConnect={handleConnect} />
+      {!authStatus?.authenticated ? (
+        <>
+          <NetcupConnectionStatus onConnect={handleConnect} />
+          <div className="mt-6">
+            <EmptyState
+              icon={<LinkIcon className="h-12 w-12" />}
+              title="Netcup no está conectado"
+              description="Conecta tu cuenta de Netcup para poder configurar snapshots automáticos."
+              action={{
+                label: 'Conectar con Netcup',
+                onClick: handleConnect,
+              }}
+            />
+          </div>
+        </>
+      ) : (
+        <Tabs defaultValue="executions" className="space-y-4">
+          <TabsList>
+            <TabsTrigger value="executions">Ejecuciones</TabsTrigger>
+            <TabsTrigger value="configurations">Configuraciones</TabsTrigger>
+          </TabsList>
+          <TabsContent value="executions" className="space-y-6">
+            <ErrorBoundary>
+              <ActiveExecutionsSection />
+            </ErrorBoundary>
+            <ErrorBoundary>
+              <ExecutionList />
+            </ErrorBoundary>
+          </TabsContent>
+          <TabsContent value="configurations">
+            <ErrorBoundary>
+              <ConfigList />
+            </ErrorBoundary>
+          </TabsContent>
+        </Tabs>
       )}
-
-      <Tabs defaultValue="executions" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="executions">Ejecuciones</TabsTrigger>
-          <TabsTrigger value="configurations">Configuraciones</TabsTrigger>
-        </TabsList>
-        <TabsContent value="executions" className="space-y-6">
-          <ErrorBoundary>
-            <ActiveExecutionsSection />
-          </ErrorBoundary>
-          <ErrorBoundary>
-            <ExecutionList />
-          </ErrorBoundary>
-        </TabsContent>
-        <TabsContent value="configurations">
-          <ErrorBoundary>
-            <ConfigList />
-          </ErrorBoundary>
-        </TabsContent>
-      </Tabs>
 
       <NetcupDeviceFlowDialog
         open={showDeviceFlowDialog}
