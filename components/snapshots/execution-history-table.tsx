@@ -6,9 +6,10 @@ import { es } from 'date-fns/locale';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 import { StatusBadge } from '@/components/common/status-badge';
+import { ExecutionTableSkeleton } from './execution-table-skeleton';
+import { ErrorMessage } from '@/components/common/error-message';
 import { ExecutionFilters } from './execution-filters';
 import { useExecutionFilters } from '@/hooks/use-execution-filters';
 import { useSnapshotExecutions } from '@/hooks/use-snapshot-executions';
@@ -61,26 +62,21 @@ function ExecutionMobileCard({ execution, onClick }: { execution: SnapshotExecut
 export function ExecutionHistoryTable() {
   const router = useRouter();
   const { filters, updateFilter, resetFilters } = useExecutionFilters();
-  const { data, isLoading } = useSnapshotExecutions(filters);
+  const { data, isLoading, error, refetch } = useSnapshotExecutions(filters);
 
-  const handleRowClick = (executionId: string) => {
-    router.push(`/snapshots/executions/${executionId}`);
+  const handleRowClick = (id: string) => {
+    router.push(`/snapshots/executions/${id}`);
   };
 
   const executions = data?.data || [];
   const pagination = data?.meta?.pagination;
 
   if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <div className="flex gap-3">
-          <Skeleton className="h-10 w-[180px]" />
-          <Skeleton className="h-10 w-[180px]" />
-          <Skeleton className="h-10 w-[180px]" />
-        </div>
-        <Skeleton className="h-[400px]" />
-      </div>
-    );
+    return <ExecutionTableSkeleton />;
+  }
+
+  if (error) {
+    return <ErrorMessage error={error} onRetry={() => refetch()} />;
   }
 
   if (executions.length === 0) {

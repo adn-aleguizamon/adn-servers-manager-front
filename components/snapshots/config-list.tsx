@@ -2,35 +2,21 @@
 
 import { useSnapshotConfigs } from '@/hooks/use-snapshot-configs';
 import { ConfigCard } from './config-card';
+import { ConfigListSkeleton } from './config-list-skeleton';
+import { ErrorMessage } from '@/components/common/error-message';
 import { Button } from '@/components/ui/button';
 import { Plus, Server } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 
 export function ConfigList() {
-  const { data, isLoading, error } = useSnapshotConfigs();
+  const { data, isLoading, error, refetch } = useSnapshotConfigs();
 
   if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-8 w-64" />
-          <Skeleton className="h-10 w-40" />
-        </div>
-        {[1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-48 w-full" />
-        ))}
-      </div>
-    );
+    return <ConfigListSkeleton />;
   }
 
   if (error) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-destructive">Error al cargar las configuraciones</p>
-        <p className="text-sm text-muted-foreground mt-2">{error.message}</p>
-      </div>
-    );
+    return <ErrorMessage error={error} onRetry={() => refetch()} />;
   }
 
   const configs = data?.data || [];

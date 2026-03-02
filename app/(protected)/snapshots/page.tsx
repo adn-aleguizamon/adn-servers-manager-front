@@ -9,6 +9,7 @@ import { NetcupDeviceFlowDialog } from '@/components/snapshots/netcup-device-flo
 import { ActiveExecutionsSection } from '@/components/snapshots/active-executions-section';
 import { ExecutionList } from '@/components/snapshots/execution-list';
 import { ConfigList } from '@/components/snapshots/config-list';
+import { ErrorBoundary } from '@/components/common/error-boundary';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -112,11 +113,17 @@ export default function SnapshotsPage() {
           <TabsTrigger value="configurations">Configuraciones</TabsTrigger>
         </TabsList>
         <TabsContent value="executions" className="space-y-6">
-          <ActiveExecutionsSection />
-          <ExecutionList />
+          <ErrorBoundary>
+            <ActiveExecutionsSection />
+          </ErrorBoundary>
+          <ErrorBoundary>
+            <ExecutionList />
+          </ErrorBoundary>
         </TabsContent>
         <TabsContent value="configurations">
-          <ConfigList />
+          <ErrorBoundary>
+            <ConfigList />
+          </ErrorBoundary>
         </TabsContent>
       </Tabs>
 

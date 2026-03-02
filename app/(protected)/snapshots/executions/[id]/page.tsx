@@ -4,8 +4,8 @@ import { use } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Card } from '@/components/ui/card';
+import { ExecutionDetailSkeleton } from '@/components/snapshots/execution-detail-skeleton';
+import { ErrorMessage } from '@/components/common/error-message';
 import { ExecutionInfoCard } from '@/components/snapshots/execution-info-card';
 import { LogViewer } from '@/components/snapshots/log-viewer';
 import { useExecutionDetail } from '@/hooks/use-execution-detail';
@@ -28,7 +28,7 @@ export default function ExecutionDetailPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
-  const { data: execution, isLoading, error } = useExecutionDetail(id);
+  const { data: execution, isLoading, error, refetch } = useExecutionDetail(id);
 
   useSnapshotLogsRealtime(id);
 
@@ -40,30 +40,38 @@ export default function ExecutionDetailPage({
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <Skeleton className="h-10 w-10" />
-          <Skeleton className="h-8 w-48" />
+          <Button variant="ghost" onClick={handleBack} className="gap-2">
+            <ArrowLeft className="h-4 w-4" />
+            Volver
+          </Button>
         </div>
-        <Skeleton className="h-[400px]" />
-        <Skeleton className="h-[400px]" />
+        <ExecutionDetailSkeleton />
       </div>
     );
   }
 
-  if (error || !execution) {
+  if (error) {
     return (
       <div className="space-y-6">
         <Button variant="ghost" onClick={handleBack} className="gap-2">
           <ArrowLeft className="h-4 w-4" />
           Volver
         </Button>
-        <Card className="p-12">
-          <div className="text-center space-y-2">
-            <p className="text-lg font-semibold">Ejecución no encontrada</p>
-            <p className="text-muted-foreground">
-              La ejecución que buscas no existe o no tienes permisos para verla.
-            </p>
-          </div>
-        </Card>
+        <ErrorMessage error={error} onRetry={() => refetch()} />
+      </div>
+    );
+  }
+
+  if (!execution) {
+    return (
+      <div className="space-y-6">
+        <Button variant="ghost" onClick={handleBack} className="gap-2">
+          <ArrowLeft className="h-4 w-4" />
+          Volver
+        </Button>
+        <ErrorMessage 
+          error={new Error('Ejecución no encontrada. La ejecución que buscas no existe o no tienes permisos para verla.')} 
+        />
       </div>
     );
   }
