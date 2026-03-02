@@ -152,13 +152,14 @@ export function ConfigCard({ config }: ConfigCardProps) {
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="flex items-center justify-end gap-2 pt-2 flex-wrap">
               {canEdit && (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={handleToggle}
                   disabled={toggleMutation.isPending}
+                  className="min-h-[44px] sm:min-h-0"
                 >
                   {toggleMutation.isPending && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -166,13 +167,13 @@ export function ConfigCard({ config }: ConfigCardProps) {
                   {!toggleMutation.isPending && (
                     config.enabled ? (
                       <>
-                        <Pause className="h-4 w-4 mr-1" />
-                        Pausar
+                        <Pause className="h-4 w-4 sm:mr-1" />
+                        <span className="hidden sm:inline">Pausar</span>
                       </>
                     ) : (
                       <>
-                        <Play className="h-4 w-4 mr-1" />
-                        Reanudar
+                        <Play className="h-4 w-4 sm:mr-1" />
+                        <span className="hidden sm:inline">Reanudar</span>
                       </>
                     )
                   )}
@@ -181,7 +182,7 @@ export function ConfigCard({ config }: ConfigCardProps) {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" className="min-h-[44px] sm:min-h-0">
                     <MoreVertical className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -216,10 +217,10 @@ export function ConfigCard({ config }: ConfigCardProps) {
       </Card>
 
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-[90vw] sm:max-w-lg">
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar configuración?</AlertDialogTitle>
-            <AlertDialogDescription className="space-y-2">
+            <AlertDialogTitle className="text-base sm:text-lg">¿Eliminar configuración?</AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2 text-sm">
               <p>
                 Se eliminará la configuración de snapshots automáticos para el servidor{' '}
                 <strong>{config.netcupServerName} ({config.netcupServerId})</strong>.
@@ -232,14 +233,14 @@ export function ConfigCard({ config }: ConfigCardProps) {
               </p>
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleteMutation.isPending}>
+          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+            <AlertDialogCancel disabled={deleteMutation.isPending} className="m-0">
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleteMutation.isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 m-0"
             >
               {deleteMutation.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
