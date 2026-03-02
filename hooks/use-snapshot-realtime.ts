@@ -47,6 +47,8 @@ export function useSnapshotRealtime() {
   );
 
   useEffect(() => {
+    console.log('[Realtime] Iniciando suscripción a snapshot_executions...');
+    
     const channel = supabase
       .channel('snapshot-executions-changes')
       .on(
@@ -58,14 +60,28 @@ export function useSnapshotRealtime() {
         },
         handleChange,
       )
-      .subscribe((status) => {
+      .subscribe((status, err) => {
+        console.log('[Realtime] Estado de suscripción:', status);
+        
+        if (err) {
+          console.error('[Realtime] Error en suscripción:', err);
+        }
+        
         if (status === 'SUBSCRIBED') {
+          console.log('[Realtime] ✅ Conectado a snapshot_executions');
           queryClient.invalidateQueries({ queryKey: queryKeys.snapshotExecutions.all });
           queryClient.invalidateQueries({ queryKey: queryKeys.snapshotExecutions.active });
+        } else if (status === 'CHANNEL_ERROR') {
+          console.error('[Realtime] ❌ Error en el canal de snapshot_executions');
+        } else if (status === 'TIMED_OUT') {
+          console.error('[Realtime] ⏱️ Timeout en conexión a snapshot_executions');
+        } else if (status === 'CLOSED') {
+          console.warn('[Realtime] 🔌 Canal cerrado para snapshot_executions');
         }
       });
 
     return () => {
+      console.log('[Realtime] Limpiando canal de snapshot_executions');
       supabase.removeChannel(channel);
     };
   }, [handleChange, queryClient]);

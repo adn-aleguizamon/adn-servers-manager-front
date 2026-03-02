@@ -16,6 +16,13 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
+if (typeof window !== 'undefined') {
+  console.log('[Supabase] Inicializando cliente Realtime');
+  console.log('[Supabase] URL:', supabaseUrl);
+  console.log('[Supabase] API Key presente:', !!supabaseAnonKey);
+  console.log('[Supabase] API Key length:', supabaseAnonKey?.length || 0);
+}
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   realtime: {
     params: {

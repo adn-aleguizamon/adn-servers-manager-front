@@ -15,7 +15,12 @@ export function useSnapshotLogsRealtime(executionId: string) {
   }, [queryClient, executionId]);
 
   useEffect(() => {
-    if (!executionId) return;
+    if (!executionId) {
+      console.log('[Realtime] No execution ID, saltando suscripción a logs');
+      return;
+    }
+
+    console.log(`[Realtime] Iniciando suscripción a logs para execution: ${executionId}`);
 
     const channel = supabase
       .channel(`snapshot-logs-${executionId}`)
@@ -29,9 +34,26 @@ export function useSnapshotLogsRealtime(executionId: string) {
         },
         handleNewLog,
       )
-      .subscribe();
+      .subscribe((status, err) => {
+        console.log(`[Realtime] Estado de suscripción a logs (${executionId}):`, status);
+        
+        if (err) {
+          console.error(`[Realtime] Error en suscripción a logs (${executionId}):`, err);
+        }
+        
+        if (status === 'SUBSCRIBED') {
+          console.log(`[Realtime] ✅ Conectado a logs de execution ${executionId}`);
+        } else if (status === 'CHANNEL_ERROR') {
+          console.error(`[Realtime] ❌ Error en el canal de logs para ${executionId}`);
+        } else if (status === 'TIMED_OUT') {
+          console.error(`[Realtime] ⏱️ Timeout en conexión a logs para ${executionId}`);
+        } else if (status === 'CLOSED') {
+          console.warn(`[Realtime] 🔌 Canal cerrado para logs de ${executionId}`);
+        }
+      });
 
     return () => {
+      console.log(`[Realtime] Limpiando canal de logs para ${executionId}`);
       supabase.removeChannel(channel);
     };
   }, [executionId, handleNewLog]);
