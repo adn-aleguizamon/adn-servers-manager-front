@@ -4,6 +4,7 @@ import { MobileSidebar } from "./mobile-sidebar";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
 import { Separator } from "@/components/ui/separator";
+import { RealtimeIndicator } from "@/components/common/realtime-indicator";
 
 export function Header() {
   return (
@@ -18,6 +19,8 @@ export function Header() {
 
       {/* Right side actions */}
       <div className="flex items-center gap-2">
+        <RealtimeIndicator />
+        <Separator orientation="vertical" className="h-6 hidden sm:block" />
         <ThemeToggle />
         <Separator orientation="vertical" className="h-6 hidden lg:block" />
         <div className="hidden lg:block">
