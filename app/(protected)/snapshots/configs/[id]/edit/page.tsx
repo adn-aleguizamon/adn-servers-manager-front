@@ -60,7 +60,7 @@ export default function EditConfigPage({ params }: EditConfigPageProps) {
             Volver a configuraciones
           </Button>
         </Link>
-        <h1 className="text-3xl font-bold">Editar configuración</h1>
+        <h1 className="text-3xl font-bold">SM - Editar configuración</h1>
         <p className="text-muted-foreground mt-2">
           {data.netcupServerName} ({data.netcupServerId})
         </p>

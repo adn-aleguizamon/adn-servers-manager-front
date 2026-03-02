@@ -15,7 +15,7 @@ export default function NewConfigPage() {
             Volver a configuraciones
           </Button>
         </Link>
-        <h1 className="text-3xl font-bold">Nueva configuración de snapshot</h1>
+        <h1 className="text-3xl font-bold">SM - Nueva configuración de snapshot</h1>
         <p className="text-muted-foreground mt-2">
           Configura un snapshot automático para un servidor Netcup
         </p>
