@@ -86,7 +86,7 @@ export default function ExecutionDetailPage({
           Volver
         </Button>
         <div>
-          <h1 className="text-3xl font-bold">Detalle de Ejecución</h1>
+          <h1 className="text-3xl font-bold">SM - Detalle de Ejecución</h1>
           <p className="text-muted-foreground">
             {execution.config?.netcupServerName || `Server ${execution.netcupServerId}`}
           </p>
