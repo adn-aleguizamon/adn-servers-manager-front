@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { snapshotConfigService, UpdateSnapshotConfigDto } from '@/services/snapshot-config.service';
 import { queryKeys } from '@/lib/query-keys';
 import { toast } from 'sonner';
+import { ApiError } from '@/services/api';
 
 export function useSnapshotConfigs() {
   return useQuery({
@@ -27,8 +28,11 @@ export function useToggleSnapshotConfig() {
       queryClient.invalidateQueries({ queryKey: queryKeys.snapshotConfigs.all });
       toast.success(data.message);
     },
-    onError: (error: Error) => {
-      toast.error(`Error al cambiar estado: ${error.message}`);
+    onError: (error: ApiError) => {
+      // Only show toast for errors not handled globally (non-401, 403, 409, 503)
+      if (error.status && ![401, 403, 409, 503].includes(error.status)) {
+        toast.error(`Error al cambiar estado: ${error.message}`, { duration: 5000 });
+      }
     },
   });
 }
@@ -43,8 +47,11 @@ export function useUpdateSnapshotConfig() {
       queryClient.invalidateQueries({ queryKey: queryKeys.snapshotConfigs.all });
       toast.success('Configuración actualizada exitosamente');
     },
-    onError: (error: Error) => {
-      toast.error(`Error al actualizar: ${error.message}`);
+    onError: (error: ApiError) => {
+      // Only show toast for errors not handled globally
+      if (error.status && ![401, 403, 409, 503].includes(error.status)) {
+        toast.error(`Error al actualizar: ${error.message}`, { duration: 5000 });
+      }
     },
   });
 }
@@ -58,8 +65,11 @@ export function useDeleteSnapshotConfig() {
       queryClient.invalidateQueries({ queryKey: queryKeys.snapshotConfigs.all });
       toast.success('Configuración eliminada exitosamente');
     },
-    onError: (error: Error) => {
-      toast.error(`Error al eliminar: ${error.message}`);
+    onError: (error: ApiError) => {
+      // Only show toast for errors not handled globally
+      if (error.status && ![401, 403, 409, 503].includes(error.status)) {
+        toast.error(`Error al eliminar: ${error.message}`, { duration: 5000 });
+      }
     },
   });
 }

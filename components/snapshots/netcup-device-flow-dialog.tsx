@@ -59,6 +59,7 @@ export function NetcupDeviceFlowDialog({ open, onOpenChange }: NetcupDeviceFlowD
       if (data.status === 'success') {
         // Usuario autorizó exitosamente
         setFlowState('success');
+        toast.success('¡Conexión con Netcup exitosa!');
         queryClient.invalidateQueries({ queryKey: ['netcup-auth-status'] });
         if (pollingIntervalRef.current) {
           clearInterval(pollingIntervalRef.current);

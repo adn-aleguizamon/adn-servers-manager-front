@@ -42,7 +42,12 @@ export default function RootLayout({
             <QueryProvider>
               <TooltipProvider>
                 {children}
-                <Toaster />
+                <Toaster 
+                  position="bottom-right"
+                  richColors
+                  duration={3000}
+                  closeButton
+                />
               </TooltipProvider>
             </QueryProvider>
           </AuthProvider>

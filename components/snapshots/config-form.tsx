@@ -118,10 +118,9 @@ export function ConfigForm({ mode, initialData }: ConfigFormProps) {
       router.push('/snapshots?tab=configurations');
     },
     onError: (error: ApiError) => {
-      if (error.status === 409) {
-        toast.error('Ya existe una configuración para este servidor');
-      } else {
-        toast.error(error.message || 'Error al crear la configuración');
+      // 409 errors are handled globally, only show toast for other errors
+      if (error.status && ![401, 403, 409, 503].includes(error.status)) {
+        toast.error(error.message || 'Error al crear la configuración', { duration: 5000 });
       }
     },
   });
@@ -138,7 +137,10 @@ export function ConfigForm({ mode, initialData }: ConfigFormProps) {
       router.push('/snapshots?tab=configurations');
     },
     onError: (error: ApiError) => {
-      toast.error(error.message || 'Error al actualizar la configuración');
+      // Only show toast for errors not handled globally
+      if (error.status && ![401, 403, 409, 503].includes(error.status)) {
+        toast.error(error.message || 'Error al actualizar la configuración', { duration: 5000 });
+      }
     },
   });
 
