@@ -14,7 +14,7 @@ export function Header() {
 
       {/* Title */}
       <div className="flex-1">
-        <h1 className="text-base sm:text-lg font-semibold">Netcup Snapshot Manager</h1>
+        <h1 className="text-base sm:text-lg font-semibold">SM - Gestión de servidores</h1>
       </div>
 
       {/* Right side actions */}

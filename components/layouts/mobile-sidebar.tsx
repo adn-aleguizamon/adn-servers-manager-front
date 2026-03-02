@@ -29,12 +29,13 @@ export function MobileSidebar() {
         {/* Logo */}
         <div className="flex items-center h-16 px-4 gap-3">
           <Image
-            src="/media/logos/adn-logo.svg"
-            alt="ADN Software"
-            width={150}
+            src="/media/logos/adn-icon.svg"
+            alt="SM"
+            width={32}
             height={32}
             className="dark:brightness-110"
           />
+          <span className="text-lg font-semibold">Gestión de servidores</span>
         </div>
 
         <Separator className="bg-sidebar-border" />
