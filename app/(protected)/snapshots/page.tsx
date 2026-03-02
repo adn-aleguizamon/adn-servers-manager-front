@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/providers/auth-provider';
 import { useNetcupAuth } from '@/hooks/use-netcup-auth';
+import { useSnapshotRealtime } from '@/hooks/use-snapshot-realtime';
 import { NetcupConnectionStatus } from '@/components/snapshots/netcup-connection-status';
 import { NetcupDeviceFlowDialog } from '@/components/snapshots/netcup-device-flow-dialog';
 import { ActiveExecutionsSection } from '@/components/snapshots/active-executions-section';
@@ -20,6 +21,8 @@ export default function SnapshotsPage() {
     enabled: !!user && isAdmin,
   });
   const [showDeviceFlowDialog, setShowDeviceFlowDialog] = useState(false);
+
+  useSnapshotRealtime();
 
   const handleConnect = () => {
     setShowDeviceFlowDialog(true);

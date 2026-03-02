@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card';
 import { ExecutionInfoCard } from '@/components/snapshots/execution-info-card';
 import { LogViewer } from '@/components/snapshots/log-viewer';
 import { useExecutionDetail } from '@/hooks/use-execution-detail';
+import { useSnapshotLogsRealtime } from '@/hooks/use-snapshot-logs-realtime';
 
 const ACTIVE_STATUSES = [
   'PENDING',
@@ -28,6 +29,8 @@ export default function ExecutionDetailPage({
   const { id } = use(params);
   const router = useRouter();
   const { data: execution, isLoading, error } = useExecutionDetail(id);
+
+  useSnapshotLogsRealtime(id);
 
   const handleBack = () => {
     router.push('/snapshots');
