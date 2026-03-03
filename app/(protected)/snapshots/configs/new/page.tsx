@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button';
 
 export default function NewConfigPage() {
   return (
-    <div className="container mx-auto py-6 max-w-4xl">
-      <div className="mb-6">
+    <div className="py-3">
+      <div className="mb-4">
         <Link href="/snapshots?tab=configurations">
-          <Button variant="ghost" size="sm" className="mb-4">
+          <Button variant="ghost" size="sm" className="mb-3">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Volver a configuraciones
           </Button>
@@ -21,7 +21,7 @@ export default function NewConfigPage() {
         </p>
       </div>
 
-      <div className="rounded-lg border bg-card p-6">
+      <div className="rounded-lg border bg-card p-6 max-w-3xl">
         <ConfigForm mode="create" />
       </div>
     </div>

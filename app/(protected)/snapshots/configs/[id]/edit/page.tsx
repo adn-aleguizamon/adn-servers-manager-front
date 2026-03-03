@@ -24,7 +24,7 @@ export default function EditConfigPage({ params }: EditConfigPageProps) {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto py-6 max-w-4xl">
+      <div className="py-3">
         <div className="flex items-center justify-center h-64">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
@@ -34,14 +34,14 @@ export default function EditConfigPage({ params }: EditConfigPageProps) {
 
   if (error || !data) {
     return (
-      <div className="container mx-auto py-6 max-w-4xl">
+      <div className="py-3">
         <Link href="/snapshots?tab=configurations">
-          <Button variant="ghost" size="sm" className="mb-4">
+          <Button variant="ghost" size="sm" className="mb-3">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Volver a configuraciones
           </Button>
         </Link>
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="max-w-3xl">
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>
             No se pudo cargar la configuración. Por favor, intenta nuevamente.
@@ -52,10 +52,10 @@ export default function EditConfigPage({ params }: EditConfigPageProps) {
   }
 
   return (
-    <div className="container mx-auto py-6 max-w-4xl">
-      <div className="mb-6">
+    <div className="py-3">
+      <div className="mb-4">
         <Link href="/snapshots?tab=configurations">
-          <Button variant="ghost" size="sm" className="mb-4">
+          <Button variant="ghost" size="sm" className="mb-3">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Volver a configuraciones
           </Button>
@@ -66,7 +66,7 @@ export default function EditConfigPage({ params }: EditConfigPageProps) {
         </p>
       </div>
 
-      <div className="rounded-lg border bg-card p-6">
+      <div className="rounded-lg border bg-card p-6 max-w-3xl">
         <ConfigForm mode="edit" initialData={data} />
       </div>
     </div>
