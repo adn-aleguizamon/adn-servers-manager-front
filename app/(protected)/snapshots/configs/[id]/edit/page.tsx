@@ -52,15 +52,17 @@ export default function EditConfigPage({ params }: EditConfigPageProps) {
   }
 
   return (
-    <div className="py-3">
+    <div className="container mx-auto py-3">
       <div className="mb-4">
-        <Link href="/snapshots?tab=configurations">
-          <Button variant="ghost" size="sm" className="mb-3">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Volver a configuraciones
-          </Button>
-        </Link>
-        <h1 className="text-3xl font-bold">SM - Editar configuración</h1>
+        <div className="flex items-center gap-3">
+          <Link href="/snapshots?tab=configurations">
+            <Button variant="ghost" size="icon" className="h-8 w-8">
+              <ArrowLeft className="h-4 w-4" />
+              <span className="sr-only">Volver a configuraciones</span>
+            </Button>
+          </Link>
+          <h1 className="text-3xl font-bold">SM - Editar configuración</h1>
+        </div>
         <p className="text-muted-foreground mt-2">
           {data.netcupServerName} ({data.netcupServerId})
         </p>
