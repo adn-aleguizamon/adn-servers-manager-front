@@ -156,7 +156,7 @@ export function ConfigForm({ mode, initialData }: ConfigFormProps) {
   const isLoading = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       {mode === 'create' && (
         <div className="space-y-2">
           <Label htmlFor="netcupServerId">
@@ -173,10 +173,10 @@ export function ConfigForm({ mode, initialData }: ConfigFormProps) {
       )}
 
       {mode === 'edit' && initialData && (
-        <div className="rounded-lg border bg-muted/50 p-4">
-          <div className="text-sm font-medium">Servidor</div>
-          <div className="text-sm text-muted-foreground mt-1">
-            {initialData.netcupServerName} ({initialData.netcupServerId})
+        <div className="rounded-lg border bg-muted/30 p-4">
+          <div className="text-sm font-semibold text-foreground">Servidor</div>
+          <div className="text-base font-medium mt-1">
+            {initialData.netcupServerName} <span className="text-muted-foreground">({initialData.netcupServerId})</span>
           </div>
           <p className="text-xs text-muted-foreground mt-2">
             El servidor no puede ser modificado después de crear la configuración
@@ -200,8 +200,10 @@ export function ConfigForm({ mode, initialData }: ConfigFormProps) {
       </div>
 
       <div className="space-y-4">
-        <Label>Configuración del Snapshot</Label>
-        <div className="space-y-4 rounded-lg border p-4">
+        <div className="pb-2 border-b">
+          <h3 className="text-base font-semibold">Configuración del Snapshot</h3>
+        </div>
+        <div className="space-y-4 rounded-lg border bg-muted/20 p-5">
           <div className="space-y-2">
             <Label htmlFor="diskName">Disco</Label>
             <Select
@@ -266,8 +268,10 @@ export function ConfigForm({ mode, initialData }: ConfigFormProps) {
       </div>
 
       <div className="space-y-4">
-        <Label>Retención</Label>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="pb-2 border-b">
+          <h3 className="text-base font-semibold">Retención</h3>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="retentionDays">Días de retención</Label>
             <Input
@@ -298,16 +302,22 @@ export function ConfigForm({ mode, initialData }: ConfigFormProps) {
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">Descripción (opcional)</Label>
-        <Textarea
-          id="description"
-          placeholder="Ej: Backup nocturno del servidor NUBE11"
-          {...register('description')}
-        />
+      <div className="space-y-4">
+        <div className="pb-2 border-b">
+          <h3 className="text-base font-semibold">Descripción</h3>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="description" className="text-muted-foreground">Opcional</Label>
+          <Textarea
+            id="description"
+            placeholder="Ej: Backup nocturno del servidor NUBE11"
+            rows={3}
+            {...register('description')}
+          />
+        </div>
       </div>
 
-      <div className="flex justify-end gap-4">
+      <div className="flex justify-end gap-3 pt-4 border-t">
         <Button
           type="button"
           variant="outline"
