@@ -18,8 +18,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Netcup Snapshot Manager",
+  title: "SM - Gestión de servidores",
   description: "Sistema de automatización de snapshots para servidores Netcup - ADN Software",
+  icons: {
+    icon: '/favicon.svg',
+  },
 };
 
 export default function RootLayout({
