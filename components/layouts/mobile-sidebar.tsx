@@ -29,13 +29,20 @@ export function MobileSidebar() {
         {/* Logo */}
         <div className="flex items-center h-16 px-4 gap-3">
           <Image
-            src="/media/logos/adn-icon.svg"
+            src="/media/logos/sm-icon.svg"
             alt="SM"
             width={32}
             height={32}
-            className="dark:brightness-110"
+            className="dark:hidden"
           />
-          <span className="text-lg font-semibold">Gestión de servidores</span>
+          <Image
+            src="/media/logos/sm-icon-dark.svg"
+            alt="SM"
+            width={32}
+            height={32}
+            className="hidden dark:block"
+          />
+          <span className="text-lg font-semibold leading-tight">Gestión de servidores</span>
         </div>
 
         <Separator className="bg-sidebar-border" />

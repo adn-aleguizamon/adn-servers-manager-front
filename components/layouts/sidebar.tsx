@@ -51,13 +51,20 @@ export function Sidebar() {
           <>
             <div className="flex items-center gap-3">
               <Image
-                src="/media/logos/adn-icon.svg"
+                src="/media/logos/sm-icon.svg"
                 alt="SM"
                 width={32}
                 height={32}
-                className="dark:brightness-110"
+                className="dark:hidden"
               />
-              <span className="text-lg font-semibold">Gestión de servidores</span>
+              <Image
+                src="/media/logos/sm-icon-dark.svg"
+                alt="SM"
+                width={32}
+                height={32}
+                className="hidden dark:block"
+              />
+              <span className="text-lg font-semibold leading-tight">Gestión de servidores</span>
             </div>
             
             <Tooltip delayDuration={0}>
