@@ -185,8 +185,8 @@ export function CronBuilder({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <div className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="frequency">Frecuencia</Label>
           <Select value={frequency} onValueChange={(v) => setFrequency(v as Frequency)}>
@@ -221,7 +221,7 @@ export function CronBuilder({
 
       {frequency !== 'custom' && (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="hour">Hora</Label>
               <Select value={hour} onValueChange={setHour}>
@@ -245,9 +245,9 @@ export function CronBuilder({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {['0', '15', '30', '45'].map((min) => (
-                    <SelectItem key={min} value={min}>
-                      {min.padStart(2, '0')}
+                  {Array.from({ length: 60 }, (_, i) => (
+                    <SelectItem key={i} value={i.toString()}>
+                      {i.toString().padStart(2, '0')}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -309,12 +309,14 @@ export function CronBuilder({
         </div>
       )}
 
-      <div className="rounded-lg border bg-muted/50 p-4 space-y-2">
-        <div className="text-sm">
-          <span className="font-medium">Expresión cron:</span>{' '}
-          <code className="bg-muted px-2 py-1 rounded">{value}</code>
+      <div className="rounded-lg border bg-muted/30 p-4 space-y-3">
+        <div className="flex flex-col gap-2">
+          <div className="text-sm font-medium text-muted-foreground">Expresión cron:</div>
+          <code className="text-sm bg-background border px-3 py-2 rounded-md font-mono">{value}</code>
         </div>
-        <div className="text-sm text-muted-foreground">{cronDescription}</div>
+        <div className="text-sm text-muted-foreground leading-relaxed">
+          <span className="font-medium">A las</span> {cronDescription.toLowerCase()}
+        </div>
       </div>
 
       {nextExecutions.length > 0 && (
