@@ -33,8 +33,8 @@ export default function SnapshotsPage() {
   // Loading state
   if (authLoading || netcupLoading) {
     return (
-      <div className="container mx-auto py-6">
-        <h1 className="text-2xl font-bold mb-6">SM - Snapshots de Netcup</h1>
+      <div className="container mx-auto py-3">
+        <h1 className="text-2xl font-bold mb-4">SM - Snapshots de Netcup</h1>
         <div className="animate-pulse">
           <div className="h-4 bg-muted rounded w-1/4 mb-4"></div>
           <div className="h-32 bg-muted rounded"></div>
@@ -46,8 +46,8 @@ export default function SnapshotsPage() {
   // Not authenticated - redirect to login
   if (!user) {
     return (
-      <div className="container mx-auto py-6">
-        <h1 className="text-2xl font-bold mb-6">SM - Snapshots de Netcup</h1>
+      <div className="container mx-auto py-3">
+        <h1 className="text-2xl font-bold mb-4">SM - Snapshots de Netcup</h1>
         <Alert>
           <ShieldAlert className="h-4 w-4" />
           <AlertTitle>Acceso requerido</AlertTitle>
@@ -65,8 +65,8 @@ export default function SnapshotsPage() {
   // Not admin - show access denied
   if (user.role !== 'admin' && user.role !== 'superadmin') {
     return (
-      <div className="container mx-auto py-6">
-        <h1 className="text-2xl font-bold mb-6">SM - Snapshots de Netcup</h1>
+      <div className="container mx-auto py-3">
+        <h1 className="text-2xl font-bold mb-4">SM - Snapshots de Netcup</h1>
         <Alert variant="destructive">
           <ShieldAlert className="h-4 w-4" />
           <AlertTitle>Acceso denegado</AlertTitle>
@@ -84,8 +84,8 @@ export default function SnapshotsPage() {
   // Error loading Netcup status
   if (error) {
     return (
-      <div className="container mx-auto py-6">
-        <h1 className="text-2xl font-bold mb-6">SM - Snapshots de Netcup</h1>
+      <div className="container mx-auto py-3">
+        <h1 className="text-2xl font-bold mb-4">SM - Snapshots de Netcup</h1>
         <Alert variant="destructive">
           <ShieldAlert className="h-4 w-4" />
           <AlertTitle>Error de conexión</AlertTitle>
@@ -101,8 +101,8 @@ export default function SnapshotsPage() {
   }
 
   return (
-    <div className="container mx-auto py-6">
-      <h1 className="text-2xl font-bold mb-6">SM - Snapshots de Netcup</h1>
+    <div className="container mx-auto py-3">
+      <h1 className="text-2xl font-bold mb-4">SM - Snapshots de Netcup</h1>
 
       {!authStatus?.authenticated ? (
         <>
