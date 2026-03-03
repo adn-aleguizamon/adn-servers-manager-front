@@ -12,10 +12,8 @@ export function Header() {
       {/* Mobile hamburger */}
       <MobileSidebar />
 
-      {/* Title */}
-      <div className="flex-1">
-        <h1 className="text-base sm:text-lg font-semibold">SM - Gestión de servidores</h1>
-      </div>
+      {/* Spacer */}
+      <div className="flex-1" />
 
       {/* Right side actions */}
       <div className="flex items-center gap-2">
