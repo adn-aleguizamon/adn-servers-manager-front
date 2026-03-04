@@ -74,10 +74,20 @@ export function ConfigCard({ config }: ConfigCardProps) {
   };
 
   const getNextExecutionText = () => {
-    if (!config.enabled) return 'pausado';
-    if (!config.nextExecutionAt) return 'calculando...';
+    if (!config.enabled) return 'Pausado';
+    if (!config.nextExecutionAt) return 'Calculando...';
 
-    return `en ${formatDistanceToNow(new Date(config.nextExecutionAt), { locale: es })}`;
+    try {
+      const nextDate = new Date(config.nextExecutionAt);
+      if (isNaN(nextDate.getTime())) return 'Calculando...';
+      
+      return formatDistanceToNow(nextDate, { 
+        addSuffix: true,
+        locale: es 
+      });
+    } catch {
+      return 'Calculando...';
+    }
   };
 
   const getSnapshotTypeText = () => {

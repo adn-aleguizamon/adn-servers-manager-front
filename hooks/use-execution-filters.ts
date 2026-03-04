@@ -8,19 +8,24 @@ export interface ExecutionFilters {
   to?: string;
   page: number;
   limit: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
 export function useExecutionFilters() {
   const [filters, setFilters] = useState<ExecutionFilters>({
     page: 1,
     limit: 20,
+    sortBy: 'startedAt',
+    sortOrder: 'desc',
   });
 
   const updateFilter = (key: keyof ExecutionFilters, value: string | number | undefined) => {
     setFilters((prev) => ({
       ...prev,
       [key]: value,
-      page: key === 'page' ? (value as number) : 1,
+      // Reset to page 1 when changing filters (except page and limit)
+      page: key === 'page' || key === 'limit' ? prev.page : 1,
     }));
   };
 
@@ -28,6 +33,8 @@ export function useExecutionFilters() {
     setFilters({
       page: 1,
       limit: 20,
+      sortBy: 'startedAt',
+      sortOrder: 'desc',
     });
   };
 

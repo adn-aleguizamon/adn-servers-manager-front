@@ -22,6 +22,8 @@ export const snapshotExecutionService = {
     const queryParams = new URLSearchParams();
     if (params?.page) queryParams.set('page', params.page.toString());
     if (params?.limit) queryParams.set('limit', params.limit.toString());
+    if (params?.sortBy) queryParams.set('sortBy', params.sortBy);
+    if (params?.sortOrder) queryParams.set('sortOrder', params.sortOrder);
     if (params?.configId) queryParams.set('configId', params.configId);
     if (params?.netcupServerId)
       queryParams.set('netcupServerId', params.netcupServerId.toString());
