@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Server, Pause, Play, Edit, Trash2, MoreVertical, Loader2 } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow, format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import cronstrue from 'cronstrue/i18n';
 import { useToggleSnapshotConfig, useDeleteSnapshotConfig } from '@/hooks/use-snapshot-configs';
@@ -80,11 +80,14 @@ export function ConfigCard({ config }: ConfigCardProps) {
     try {
       const nextDate = new Date(config.nextExecutionAt);
       if (isNaN(nextDate.getTime())) return 'Calculando...';
-      
-      return formatDistanceToNow(nextDate, { 
+
+      const relativeTime = formatDistanceToNow(nextDate, {
         addSuffix: true,
-        locale: es 
+        locale: es
       });
+      const exactDate = format(nextDate, "dd/MM/yyyy HH:mm", { locale: es });
+
+      return `${relativeTime} (${exactDate})`;
     } catch {
       return 'Calculando...';
     }
