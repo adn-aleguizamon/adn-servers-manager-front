@@ -16,7 +16,7 @@ export function ActiveExecutionCard({ execution }: ActiveExecutionCardProps) {
   const router = useRouter();
 
   const handleClick = () => {
-    router.push(`/snapshots/${execution.id}`);
+    router.push(`/snapshots/executions/${execution.id}`);
   };
 
   const serverName = execution.config?.netcupServerName || `Server ${execution.netcupServerId}`;
