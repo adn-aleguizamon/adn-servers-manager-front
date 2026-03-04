@@ -2,6 +2,7 @@ export interface SnapshotExecution {
   id: string;
   configId: string;
   netcupServerId: number;
+  serverName: string;
   snapshotName: string | null;
   netcupTaskUuid: string | null;
   status: string;
@@ -22,6 +23,8 @@ export interface SnapshotExecution {
 export interface ExecutionQueryParams {
   page?: number;
   limit?: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
   configId?: string;
   netcupServerId?: number;
   status?: string;

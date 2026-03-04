@@ -15,11 +15,13 @@ import { ExecutionFilters } from './execution-filters';
 import { useExecutionFilters } from '@/hooks/use-execution-filters';
 import { useSnapshotExecutions } from '@/hooks/use-snapshot-executions';
 import { formatDuration, formatSize } from '@/lib/format-utils';
-import { Clock, Search, ClipboardList } from 'lucide-react';
+import { Clock, Search, ClipboardList, ArrowUpDown, ArrowUp, ArrowDown, Loader2 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 import type { SnapshotExecution } from '@/types/snapshot-execution';
 
 function ExecutionMobileCard({ execution, onClick }: { execution: SnapshotExecution; onClick: () => void }) {
-  const serverName = execution.config?.netcupServerName || `Server ${execution.netcupServerId}`;
+  const serverName = execution.serverName || execution.config?.netcupServerName || `Server ${execution.netcupServerId}`;
   const duration = formatDuration(execution.startedAt, execution.completedAt);
   const size = formatSize(execution.snapshotSize);
   const date = format(new Date(execution.startedAt), "dd/MM/yyyy HH:mm", { locale: es });
@@ -63,7 +65,7 @@ function ExecutionMobileCard({ execution, onClick }: { execution: SnapshotExecut
 export function ExecutionHistoryTable() {
   const router = useRouter();
   const { filters, updateFilter, resetFilters } = useExecutionFilters();
-  const { data, isLoading, error, refetch } = useSnapshotExecutions(filters);
+  const { data, isLoading, error, refetch, isFetching } = useSnapshotExecutions(filters);
 
   const handleRowClick = (id: string) => {
     router.push(`/snapshots/executions/${id}`);
@@ -71,6 +73,20 @@ export function ExecutionHistoryTable() {
 
   const executions = data?.data || [];
   const pagination = data?.meta?.pagination;
+
+  const handleSort = (column: string) => {
+    if (filters.sortBy === column) {
+      updateFilter('sortOrder', filters.sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      updateFilter('sortBy', column);
+      updateFilter('sortOrder', 'desc');
+    }
+  };
+
+  const getSortIcon = (column: string) => {
+    if (filters.sortBy !== column) return <ArrowUpDown className="h-4 w-4" />;
+    return filters.sortOrder === 'asc' ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />;
+  };
 
   if (isLoading) {
     return <ExecutionTableSkeleton />;
@@ -118,23 +134,90 @@ export function ExecutionHistoryTable() {
         filters={filters}
       />
 
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Mostrar:</span>
+          <Select
+            value={filters.limit.toString()}
+            onValueChange={(value) => updateFilter('limit', parseInt(value))}
+          >
+            <SelectTrigger className="w-[100px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10</SelectItem>
+              <SelectItem value="20">20</SelectItem>
+              <SelectItem value="50">50</SelectItem>
+              <SelectItem value="100">100</SelectItem>
+            </SelectContent>
+          </Select>
+          <span className="text-sm text-muted-foreground">registros</span>
+        </div>
+        {isFetching && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Cargando...
+          </div>
+        )}
+      </div>
+
       <div className="hidden md:block">
-        <Card>
+        <Card className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Servidor</TableHead>
-                <TableHead>Snapshot</TableHead>
-                <TableHead>Estado</TableHead>
+                <TableHead>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 px-2"
+                    onClick={() => handleSort('netcupServerId')}
+                  >
+                    Servidor
+                    {getSortIcon('netcupServerId')}
+                  </Button>
+                </TableHead>
+                <TableHead>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 px-2"
+                    onClick={() => handleSort('snapshotName')}
+                  >
+                    Snapshot
+                    {getSortIcon('snapshotName')}
+                  </Button>
+                </TableHead>
+                <TableHead>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 px-2"
+                    onClick={() => handleSort('status')}
+                  >
+                    Estado
+                    {getSortIcon('status')}
+                  </Button>
+                </TableHead>
                 <TableHead>Duración</TableHead>
                 <TableHead>Tamaño</TableHead>
-                <TableHead>Fecha</TableHead>
+                <TableHead>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 px-2"
+                    onClick={() => handleSort('startedAt')}
+                  >
+                    Fecha
+                    {getSortIcon('startedAt')}
+                  </Button>
+                </TableHead>
                 <TableHead>Trigger</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {executions.map((execution) => {
-                const serverName = execution.config?.netcupServerName || `Server ${execution.netcupServerId}`;
+              {executions.map((execution, index) => {
+                const serverName = execution.serverName || execution.config?.netcupServerName || `Server ${execution.netcupServerId}`;
                 const duration = formatDuration(execution.startedAt, execution.completedAt);
                 const size = formatSize(execution.snapshotSize);
                 const date = format(new Date(execution.startedAt), "dd/MM/yyyy HH:mm", { locale: es });
@@ -142,7 +225,7 @@ export function ExecutionHistoryTable() {
                 return (
                   <TableRow
                     key={execution.id}
-                    className="cursor-pointer"
+                    className={`cursor-pointer ${index % 2 === 0 ? 'bg-muted/30' : ''}`}
                     onClick={() => handleRowClick(execution.id)}
                   >
                     <TableCell className="font-medium">
