@@ -30,7 +30,7 @@ export interface CreateSnapshotConfigDto {
   netcupServerId: number;
   schedule: string;
   timezone: string;
-  diskName: string;
+  diskName?: string;
   onlineSnapshot: boolean;
   shutdownBefore: boolean;
   startupAfter: boolean;

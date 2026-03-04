@@ -33,14 +33,26 @@ const configSchema = z.object({
   }),
   schedule: z.string().min(1, 'La programación es requerida'),
   timezone: z.string(),
-  diskName: z.string(),
+  diskName: z.string().optional(),
   onlineSnapshot: z.boolean(),
   shutdownBefore: z.boolean(),
   startupAfter: z.boolean(),
   retentionDays: z.number().min(1).max(365),
   maxSnapshots: z.number().min(1).max(50),
   description: z.string().optional(),
-});
+}).refine(
+  (data) => {
+    // diskName es requerido solo si NO es snapshot online
+    if (!data.onlineSnapshot && !data.diskName) {
+      return false;
+    }
+    return true;
+  },
+  {
+    message: 'El disco es requerido para snapshots offline',
+    path: ['diskName'],
+  }
+);
 
 type ConfigFormData = z.infer<typeof configSchema>;
 
@@ -66,7 +78,7 @@ export function ConfigForm({ mode, initialData }: ConfigFormProps) {
           netcupServerId: initialData.netcupServerId,
           schedule: initialData.schedule,
           timezone: initialData.timezone,
-          diskName: initialData.diskName,
+          diskName: initialData.diskName || undefined,
           onlineSnapshot: initialData.onlineSnapshot,
           shutdownBefore: initialData.shutdownBefore,
           startupAfter: initialData.startupAfter,
@@ -93,10 +105,14 @@ export function ConfigForm({ mode, initialData }: ConfigFormProps) {
 
   useEffect(() => {
     if (onlineSnapshot) {
+      setValue('diskName', undefined);
       setValue('shutdownBefore', false);
       setValue('startupAfter', false);
+    } else if (!watch('diskName')) {
+      // Si se desactiva online y no hay disco, poner default
+      setValue('diskName', 'vda');
     }
-  }, [onlineSnapshot, setValue]);
+  }, [onlineSnapshot, setValue, watch]);
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -204,28 +220,11 @@ export function ConfigForm({ mode, initialData }: ConfigFormProps) {
           <h3 className="text-base font-semibold">Configuración del Snapshot</h3>
         </div>
         <div className="space-y-4 rounded-lg border bg-muted/20 p-5">
-          <div className="space-y-2">
-            <Label htmlFor="diskName">Disco</Label>
-            <Select
-              value={watch('diskName')}
-              onValueChange={(value) => setValue('diskName', value)}
-            >
-              <SelectTrigger id="diskName">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="vda">vda</SelectItem>
-                <SelectItem value="vdb">vdb</SelectItem>
-                <SelectItem value="vdc">vdc</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <Label htmlFor="onlineSnapshot">Snapshot online</Label>
               <p className="text-sm text-muted-foreground">
-                Crear snapshot sin apagar el servidor
+                Crear snapshot sin apagar el servidor (todos los discos)
               </p>
             </div>
             <Switch
@@ -234,6 +233,36 @@ export function ConfigForm({ mode, initialData }: ConfigFormProps) {
               onCheckedChange={(checked) => setValue('onlineSnapshot', checked)}
             />
           </div>
+
+          {!onlineSnapshot && (
+            <div className="space-y-2">
+              <Label htmlFor="diskName">Disco <span className="text-destructive">*</span></Label>
+              <Select
+                value={watch('diskName') || 'vda'}
+                onValueChange={(value) => setValue('diskName', value)}
+              >
+                <SelectTrigger id="diskName">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="vda">vda</SelectItem>
+                  <SelectItem value="vdb">vdb</SelectItem>
+                  <SelectItem value="vdc">vdc</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.diskName && (
+                <p className="text-sm text-destructive">{errors.diskName.message}</p>
+              )}
+            </div>
+          )}
+
+          {onlineSnapshot && (
+            <div className="rounded-md bg-blue-50 dark:bg-blue-950/20 p-3 border border-blue-200 dark:border-blue-900">
+              <p className="text-sm text-blue-800 dark:text-blue-300">
+                <strong>Nota:</strong> Los snapshots online incluyen automáticamente todos los discos del servidor.
+              </p>
+            </div>
+          )}
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
