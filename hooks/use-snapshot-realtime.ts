@@ -47,7 +47,9 @@ export function useSnapshotRealtime() {
   );
 
   useEffect(() => {
+    const schema = process.env.NEXT_PUBLIC_SUPABASE_SCHEMA || 'public';
     console.log('[Realtime] Iniciando suscripción a snapshot_executions...');
+    console.log('[Realtime] Usando schema:', schema);
     
     const channel = supabase
       .channel('snapshot-executions-changes')
@@ -55,7 +57,7 @@ export function useSnapshotRealtime() {
         'postgres_changes',
         {
           event: '*',
-          schema: 'public',
+          schema,
           table: 'snapshot_executions',
         },
         handleChange,
