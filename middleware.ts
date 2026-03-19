@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const publicRoutes = ['/signin', '/callback'];
+const publicRoutes = ['/signin', '/callback', '/dev-login'];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Permitir siempre /dev-login (para modo desarrollo)
+  if (pathname === '/dev-login' || pathname.startsWith('/dev-login')) {
+    return NextResponse.next();
+  }
 
   const isPublicRoute = publicRoutes.some(route => pathname.startsWith(route));
 
