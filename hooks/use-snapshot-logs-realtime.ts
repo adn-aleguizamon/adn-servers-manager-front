@@ -20,7 +20,9 @@ export function useSnapshotLogsRealtime(executionId: string) {
       return;
     }
 
+    const schema = process.env.NEXT_PUBLIC_SUPABASE_SCHEMA || 'public';
     console.log(`[Realtime] Iniciando suscripción a logs para execution: ${executionId}`);
+    console.log('[Realtime] Usando schema:', schema);
 
     const channel = supabase
       .channel(`snapshot-logs-${executionId}`)
@@ -28,7 +30,7 @@ export function useSnapshotLogsRealtime(executionId: string) {
         'postgres_changes',
         {
           event: 'INSERT',
-          schema: 'public',
+          schema,
           table: 'snapshot_logs',
           filter: `execution_id=eq.${executionId}`,
         },
