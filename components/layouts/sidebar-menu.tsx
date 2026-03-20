@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Camera } from "lucide-react";
+import { Camera, Server, Database, Container } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/hooks/use-sidebar";
 import {
@@ -19,6 +19,26 @@ const menuSections = [
         label: "Snapshots",
         href: "/snapshots",
         icon: Camera,
+      },
+    ],
+  },
+  {
+    title: "Gestión de Contenedores",
+    items: [
+      {
+        label: "Servidores Docker",
+        href: "/servers",
+        icon: Server,
+      },
+      {
+        label: "Plantillas MariaDB",
+        href: "/mariadb-templates",
+        icon: Database,
+      },
+      {
+        label: "Creación de Contenedores",
+        href: "/container-creation",
+        icon: Container,
       },
     ],
   },

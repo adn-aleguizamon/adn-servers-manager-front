@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { Toaster as RadixToaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { AuthProvider } from "@/providers/auth-provider";
@@ -51,6 +52,7 @@ export default function RootLayout({
                   duration={3000}
                   closeButton
                 />
+                <RadixToaster />
               </TooltipProvider>
             </QueryProvider>
           </AuthProvider>
