@@ -7,7 +7,7 @@ import { Plus, Server, Database } from 'lucide-react';
 import { serversService, Server as ServerType } from '@/services/servers.service';
 import { mariadbTemplatesService, MariaDBTemplate } from '@/services/mariadb-templates.service';
 import { ContainerCreationForm } from '@/components/container-creation/container-creation-form';
-import { JobsList } from '@/components/container-creation/jobs-list';
+import { JobsDataTable } from '@/components/container-creation/jobs-data-table';
 import { useToast } from '@/hooks/use-toast';
 
 export default function ContainerCreationPage() {
@@ -33,7 +33,7 @@ export default function ContainerCreationPage() {
     } catch (error: any) {
       toast({
         title: 'Error',
-        description: error.message || 'Failed to load data',
+        description: error.message || 'Error al cargar los datos',
         variant: 'destructive',
       });
     } finally {
@@ -59,25 +59,25 @@ export default function ContainerCreationPage() {
             {servers.length === 0 ? (
               <>
                 <Server className="h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-lg font-medium">No Docker servers found</p>
+                <p className="text-lg font-medium">No se encontraron servidores Docker</p>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Please add a Docker server first
+                  Por favor, agregue un servidor Docker primero
                 </p>
                 <Button onClick={() => window.location.href = '/servers'}>
                   <Plus className="mr-2 h-4 w-4" />
-                  Add Server
+                  Agregar Servidor
                 </Button>
               </>
             ) : (
               <>
                 <Database className="h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-lg font-medium">No templates found</p>
+                <p className="text-lg font-medium">No se encontraron plantillas</p>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Please add a MariaDB template first
+                  Por favor, agregue una plantilla MariaDB primero
                 </p>
                 <Button onClick={() => window.location.href = '/mariadb-templates'}>
                   <Plus className="mr-2 h-4 w-4" />
-                  Add Template
+                  Agregar Plantilla
                 </Button>
               </>
             )}
@@ -91,13 +91,13 @@ export default function ContainerCreationPage() {
     <div className="container mx-auto py-6">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold">Container Creation</h1>
-          <p className="text-muted-foreground">Create MariaDB containers in batch</p>
+          <h1 className="text-3xl font-bold">Desplegar en Lote</h1>
+          <p className="text-muted-foreground">Crear contenedores MariaDB en lote</p>
         </div>
         {!showForm && (
           <Button onClick={() => setShowForm(true)}>
             <Plus className="mr-2 h-4 w-4" />
-            New Batch
+            Nuevo Lote
           </Button>
         )}
       </div>
@@ -110,13 +110,13 @@ export default function ContainerCreationPage() {
           onSuccess={() => {
             setShowForm(false);
             toast({
-              title: 'Success',
-              description: 'Batch job created successfully',
+              title: 'Éxito',
+              description: 'Lote creado exitosamente',
             });
           }}
         />
       ) : (
-        <JobsList />
+        <JobsDataTable />
       )}
     </div>
   );

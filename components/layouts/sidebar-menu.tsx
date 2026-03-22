@@ -13,32 +13,37 @@ import {
 
 const menuSections = [
   {
-    title: "NetCup",
+    title: "SERVIDORES",
+    items: [
+      {
+        label: "Servidores ADN",
+        href: "/servers",
+        icon: Server,
+      },
+    ],
+  },
+  {
+    title: "CONTENEDORES MARIADB",
+    items: [
+      {
+        label: "Contenedores",
+        href: "/containers",
+        icon: Database,
+      },
+      {
+        label: "Desplegar en Lote",
+        href: "/container-creation",
+        icon: Container,
+      },
+    ],
+  },
+  {
+    title: "NETCUP",
     items: [
       {
         label: "Snapshots",
         href: "/snapshots",
         icon: Camera,
-      },
-    ],
-  },
-  {
-    title: "Gestión de Contenedores",
-    items: [
-      {
-        label: "Servidores Docker",
-        href: "/servers",
-        icon: Server,
-      },
-      {
-        label: "Plantillas MariaDB",
-        href: "/mariadb-templates",
-        icon: Database,
-      },
-      {
-        label: "Creación de Contenedores",
-        href: "/container-creation",
-        icon: Container,
       },
     ],
   },

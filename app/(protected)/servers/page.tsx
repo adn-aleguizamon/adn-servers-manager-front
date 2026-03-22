@@ -29,7 +29,7 @@ export default function ServersPage() {
     } catch (error: any) {
       toast({
         title: 'Error',
-        description: error.message || 'Failed to load servers',
+        description: error.message || 'Error al cargar servidores',
         variant: 'destructive',
       });
     } finally {
@@ -44,13 +44,13 @@ export default function ServersPage() {
       
       if (result.success) {
         toast({
-          title: 'Ping successful',
-          description: `Latency: ${result.latency}ms`,
+          title: 'Ping exitoso',
+          description: `Latencia: ${result.latency}ms`,
         });
       } else {
         toast({
-          title: 'Ping failed',
-          description: result.error,
+          title: 'Ping fallido',
+          description: result.error || 'El servidor no es accesible',
           variant: 'destructive',
         });
       }
@@ -59,7 +59,7 @@ export default function ServersPage() {
     } catch (error: any) {
       toast({
         title: 'Error',
-        description: error.message || 'Failed to ping server',
+        description: error.message || 'Error al hacer ping al servidor',
         variant: 'destructive',
       });
     } finally {
@@ -73,19 +73,19 @@ export default function ServersPage() {
   };
 
   const handleDelete = async (server: Server) => {
-    if (!confirm(`Are you sure you want to delete ${server.name}?`)) return;
+    if (!confirm(`¿Estás seguro de que deseas eliminar ${server.name}?`)) return;
 
     try {
       await serversService.delete(server.id);
       toast({
-        title: 'Success',
-        description: 'Server deleted successfully',
+        title: 'Éxito',
+        description: 'Servidor eliminado con éxito',
       });
       await loadServers();
     } catch (error: any) {
       toast({
         title: 'Error',
-        description: error.message || 'Failed to delete server',
+        description: error.message || 'Error al eliminar servidor',
         variant: 'destructive',
       });
     }
@@ -103,12 +103,12 @@ export default function ServersPage() {
     <div className="container mx-auto py-6">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold">Docker Servers</h1>
-          <p className="text-muted-foreground">Manage your Docker servers</p>
+          <h1 className="text-3xl font-bold">Servidores ADN</h1>
+          <p className="text-muted-foreground">Gestiona tus servidores Docker</p>
         </div>
         <Button onClick={() => setDialogOpen(true)}>
           <Plus className="mr-2 h-4 w-4" />
-          Add Server
+          Agregar Servidor
         </Button>
       </div>
 
@@ -135,7 +135,7 @@ export default function ServersPage() {
               <CardContent>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Type:</span>
+                    <span className="text-muted-foreground">Tipo:</span>
                     <span className="font-medium">{server.type}</span>
                   </div>
                   <div className="flex justify-between">
@@ -144,13 +144,13 @@ export default function ServersPage() {
                   </div>
                   {server.agentPort && (
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Agent Port:</span>
+                      <span className="text-muted-foreground">Puerto del agente:</span>
                       <span className="font-medium">{server.agentPort}</span>
                     </div>
                   )}
                   {server.lastPingAt && (
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Last Ping:</span>
+                      <span className="text-muted-foreground">Último ping:</span>
                       <span className="font-medium">
                         {new Date(server.lastPingAt).toLocaleString()}
                       </span>
@@ -175,14 +175,14 @@ export default function ServersPage() {
                     <span className="ml-2">Ping</span>
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => handleEdit(server)}>
-                    Edit
+                    Editar
                   </Button>
                   <Button
                     size="sm"
                     variant="destructive"
                     onClick={() => handleDelete(server)}
                   >
-                    Delete
+                    Eliminar
                   </Button>
                 </div>
               </CardContent>
@@ -195,13 +195,13 @@ export default function ServersPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center h-64">
             <ServerIcon className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-lg font-medium">No servers found</p>
+            <p className="text-lg font-medium">No se encontraron servidores</p>
             <p className="text-sm text-muted-foreground mb-4">
-              Get started by adding your first Docker server
+              Comienza agregando tu primer servidor Docker
             </p>
             <Button onClick={() => setDialogOpen(true)}>
               <Plus className="mr-2 h-4 w-4" />
-              Add Server
+              Agregar Servidor
             </Button>
           </CardContent>
         </Card>

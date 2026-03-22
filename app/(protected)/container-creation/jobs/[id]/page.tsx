@@ -36,7 +36,7 @@ export default function JobDetailPage() {
     } catch (error: any) {
       toast({
         title: 'Error',
-        description: error.message || 'Failed to load job details',
+        description: error.message || 'Error al cargar los detalles del trabajo',
         variant: 'destructive',
       });
     } finally {
@@ -99,10 +99,10 @@ export default function JobDetailPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center h-64">
             <XCircle className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-lg font-medium">Job not found</p>
+            <p className="text-lg font-medium">Trabajo no encontrado</p>
             <Button className="mt-4" onClick={() => router.push('/container-creation')}>
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Jobs
+              Volver a Trabajos
             </Button>
           </CardContent>
         </Card>
@@ -115,7 +115,7 @@ export default function JobDetailPage() {
       <div className="mb-6">
         <Button variant="ghost" onClick={() => router.push('/container-creation')}>
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Jobs
+          Volver a Trabajos
         </Button>
       </div>
 
@@ -127,7 +127,7 @@ export default function JobDetailPage() {
                 {getStatusIcon(job.status)}
                 <div>
                   <CardTitle className="text-2xl">
-                    {job.server?.name || 'Unknown Server'}
+                    {job.server?.name || 'Servidor Desconocido'}
                   </CardTitle>
                   <p className="text-sm text-muted-foreground mt-1">
                     Job ID: {job.id}
@@ -140,43 +140,43 @@ export default function JobDetailPage() {
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <div>
-                <p className="text-sm text-muted-foreground">Total Containers</p>
+                <p className="text-sm text-muted-foreground">Total Contenedores</p>
                 <p className="text-2xl font-bold">{job.totalContainers}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Created</p>
+                <p className="text-sm text-muted-foreground">Creados</p>
                 <p className="text-2xl font-bold text-green-600">{job.createdCount}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Failed</p>
+                <p className="text-sm text-muted-foreground">Fallidos</p>
                 <p className="text-2xl font-bold text-red-600">{job.failedCount}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Skipped</p>
+                <p className="text-sm text-muted-foreground">Omitidos</p>
                 <p className="text-2xl font-bold text-yellow-600">{job.skippedCount}</p>
               </div>
             </div>
 
             <div className="mt-6 space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Created:</span>
+                <span className="text-muted-foreground">Creado:</span>
                 <span>{new Date(job.createdAt).toLocaleString()}</span>
               </div>
               {job.startedAt && (
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Started:</span>
+                  <span className="text-muted-foreground">Iniciado:</span>
                   <span>{new Date(job.startedAt).toLocaleString()}</span>
                 </div>
               )}
               {job.completedAt && (
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Completed:</span>
+                  <span className="text-muted-foreground">Completado:</span>
                   <span>{new Date(job.completedAt).toLocaleString()}</span>
                 </div>
               )}
               {job.notifyEmail && (
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Notification Email:</span>
+                  <span className="text-muted-foreground">Email de Notificación:</span>
                   <span className="flex items-center gap-2">
                     {job.notifyEmail}
                     {job.emailSent && <CheckCircle className="h-4 w-4 text-green-500" />}
@@ -189,11 +189,11 @@ export default function JobDetailPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Execution Logs</CardTitle>
+            <CardTitle>Registros de Ejecución</CardTitle>
           </CardHeader>
           <CardContent>
             {logs.length === 0 ? (
-              <p className="text-muted-foreground text-center py-8">No logs available</p>
+              <p className="text-muted-foreground text-center py-8">No hay registros disponibles</p>
             ) : (
               <div className="space-y-2 max-h-[600px] overflow-y-auto">
                 {logs.map((log, index) => (
