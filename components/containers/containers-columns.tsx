@@ -15,11 +15,11 @@ export interface MariaDBContainer {
   memoryLimit: string;
   status: string;
   createdAt: Date;
-  server: {
+  server?: {
     id: string;
     name: string;
   };
-  template: {
+  template?: {
     id: string;
     name: string;
   };
