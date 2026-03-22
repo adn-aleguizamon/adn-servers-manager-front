@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Trash2, Plus } from 'lucide-react';
+import { Trash2, Plus, Eye, EyeOff } from 'lucide-react';
 import { Server } from '@/services/servers.service';
 import { MariaDBTemplate } from '@/services/mariadb-templates.service';
 import { containerCreationService, ContainerItem } from '@/services/container-creation.service';
@@ -28,6 +28,7 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
   const [loading, setLoading] = useState(false);
   const [serverId, setServerId] = useState(servers[0]?.id || '');
   const [notifyEmail, setNotifyEmail] = useState('');
+  const [showPasswords, setShowPasswords] = useState<Record<string, boolean>>({});
   const [containers, setContainers] = useState<ContainerRow[]>([
     {
       id: crypto.randomUUID(),
