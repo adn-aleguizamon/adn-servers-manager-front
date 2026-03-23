@@ -112,11 +112,29 @@ export default function JobDetailPage() {
 
   return (
     <div className="container mx-auto py-6">
+      {/* Header mejorado con título, subtítulo y botón volver */}
       <div className="mb-6">
-        <Button variant="ghost" onClick={() => router.push('/container-creation')}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Volver a Trabajos
-        </Button>
+        <div className="flex items-center gap-4 mb-4">
+          <Button variant="ghost" size="icon" onClick={() => router.push('/container-creation')}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div className="flex-1">
+            <div className="flex items-center gap-3">
+              {getStatusIcon(job.status)}
+              <div>
+                <h1 className="text-3xl font-bold">
+                  Trabajo de Creación de Contenedores
+                </h1>
+                <p className="text-muted-foreground mt-1">
+                  Servidor: {job.server?.name || 'Desconocido'} • ID: {job.id.substring(0, 8)}
+                </p>
+              </div>
+            </div>
+          </div>
+          <div>
+            {getStatusBadge(job.status)}
+          </div>
+        </div>
       </div>
 
       <div className="space-y-6">
@@ -124,13 +142,12 @@ export default function JobDetailPage() {
           <CardHeader>
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                {getStatusIcon(job.status)}
                 <div>
-                  <CardTitle className="text-2xl">
-                    {job.server?.name || 'Servidor Desconocido'}
+                  <CardTitle className="text-xl">
+                    Detalles del Trabajo
                   </CardTitle>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Job ID: {job.id}
+                    Creado: {new Date(job.createdAt).toLocaleString('es-ES')}
                   </p>
                 </div>
               </div>
