@@ -117,7 +117,7 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
     } catch (error: any) {
       toast({
         title: 'Error',
-        description: error.message || 'Failed to create batch',
+        description: error.message || 'Error al crear el lote',
         variant: 'destructive',
       });
     } finally {
@@ -129,12 +129,12 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
     <form onSubmit={handleSubmit}>
       <Card className="mb-6">
         <CardHeader>
-          <CardTitle>Batch Configuration</CardTitle>
+          <CardTitle>Configuración del Lote</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="server">Target Server *</Label>
+              <Label htmlFor="server">Servidor Destino *</Label>
               <Select value={serverId} onValueChange={setServerId}>
                 <SelectTrigger>
                   <SelectValue />
@@ -150,7 +150,7 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="notifyEmail">Notification Email (optional)</Label>
+              <Label htmlFor="notifyEmail">Email de Notificación (opcional)</Label>
               <Input
                 id="notifyEmail"
                 type="email"
@@ -166,10 +166,10 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
       <Card>
         <CardHeader>
           <div className="flex justify-between items-center">
-            <CardTitle>Containers ({containers.length})</CardTitle>
+            <CardTitle>Contenedores ({containers.length})</CardTitle>
             <Button type="button" size="sm" onClick={addRow}>
               <Plus className="mr-2 h-4 w-4" />
-              Add Row
+              Agregar Fila
             </Button>
           </div>
         </CardHeader>
@@ -178,13 +178,13 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
             <table className="w-full">
               <thead>
                 <tr className="border-b">
-                  <th className="text-left p-2 text-sm font-medium">Client Name *</th>
+                  <th className="text-left p-2 text-sm font-medium">Nombre Cliente *</th>
                   <th className="text-left p-2 text-sm font-medium">Slug *</th>
-                  <th className="text-left p-2 text-sm font-medium">Port *</th>
-                  <th className="text-left p-2 text-sm font-medium">Template *</th>
-                  <th className="text-left p-2 text-sm font-medium">InnoDB Memory *</th>
-                  <th className="text-left p-2 text-sm font-medium">Container Memory</th>
-                  <th className="text-left p-2 text-sm font-medium">Root Password *</th>
+                  <th className="text-left p-2 text-sm font-medium">Puerto *</th>
+                  <th className="text-left p-2 text-sm font-medium">Plantilla *</th>
+                  <th className="text-left p-2 text-sm font-medium">Memoria InnoDB *</th>
+                  <th className="text-left p-2 text-sm font-medium">Memoria Contenedor</th>
+                  <th className="text-left p-2 text-sm font-medium">Contraseña Root *</th>
                   <th className="text-left p-2 text-sm font-medium w-10"></th>
                 </tr>
               </thead>
@@ -195,7 +195,7 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
                       <Input
                         value={container.clientName}
                         onChange={(e) => updateRow(container.id, 'clientName', e.target.value)}
-                        placeholder="Client Name"
+                        placeholder="Nombre del Cliente"
                         required
                       />
                     </td>
@@ -243,18 +243,34 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
                     <td className="p-2">
                       <Input
                         value={container.memoryLimit}
-                        readOnly
-                        className="bg-muted"
+                        onChange={(e) => updateRow(container.id, 'memoryLimit', e.target.value)}
+                        placeholder="2.6g"
                       />
                     </td>
                     <td className="p-2">
-                      <Input
-                        type="password"
-                        value={container.mysqlRootPassword}
-                        onChange={(e) => updateRow(container.id, 'mysqlRootPassword', e.target.value)}
-                        placeholder="Password"
-                        required
-                      />
+                      <div className="relative">
+                        <Input
+                          type={showPasswords[container.id] ? "text" : "password"}
+                          value={container.mysqlRootPassword}
+                          onChange={(e) => updateRow(container.id, 'mysqlRootPassword', e.target.value)}
+                          placeholder="Contraseña"
+                          required
+                          className="pr-10"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                          onClick={() => setShowPasswords(prev => ({ ...prev, [container.id]: !prev[container.id] }))}
+                        >
+                          {showPasswords[container.id] ? (
+                            <EyeOff className="h-4 w-4 text-muted-foreground" />
+                          ) : (
+                            <Eye className="h-4 w-4 text-muted-foreground" />
+                          )}
+                        </Button>
+                      </div>
                     </td>
                     <td className="p-2">
                       <Button
@@ -275,10 +291,10 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
 
           <div className="flex justify-end gap-2 mt-6">
             <Button type="button" variant="outline" onClick={onCancel}>
-              Cancel
+              Cancelar
             </Button>
             <Button type="submit" disabled={loading}>
-              {loading ? 'Creating...' : `Create ${containers.length} Container${containers.length > 1 ? 's' : ''}`}
+              {loading ? 'Creando...' : `Crear ${containers.length} Contenedor${containers.length > 1 ? 'es' : ''}`}
             </Button>
           </div>
         </CardContent>
