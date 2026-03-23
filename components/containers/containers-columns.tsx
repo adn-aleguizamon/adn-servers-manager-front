@@ -3,7 +3,8 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, Activity, RefreshCw, FileEdit } from 'lucide-react';
+import { ArrowUpDown } from 'lucide-react';
+import { ContainerActions } from './container-actions';
 
 export interface MariaDBContainer {
   id: string;
@@ -91,29 +92,10 @@ export const containersColumns: ColumnDef<MariaDBContainer>[] = [
     header: 'Acciones',
     cell: ({ row }) => {
       return (
-        <div className="flex gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            title="Actualizar my.cnf"
-          >
-            <FileEdit className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            title="Ping/Status Docker"
-          >
-            <RefreshCw className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            title="Health Check MariaDB"
-          >
-            <Activity className="h-4 w-4" />
-          </Button>
-        </div>
+        <ContainerActions
+          containerId={row.original.id}
+          containerName={row.original.clientName}
+        />
       );
     },
   },
