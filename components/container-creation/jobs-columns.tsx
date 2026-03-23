@@ -12,7 +12,7 @@ export const jobsColumns: ColumnDef<ContainerCreationJob>[] = [
     accessorKey: 'id',
     header: 'ID',
     cell: ({ row }) => (
-      <div className="font-mono text-xs">{row.getValue('id').substring(0, 8)}</div>
+      <div className="font-mono text-xs">{(row.getValue('id') as string).substring(0, 8)}</div>
     ),
   },
   {
