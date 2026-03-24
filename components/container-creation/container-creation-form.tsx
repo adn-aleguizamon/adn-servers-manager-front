@@ -11,6 +11,8 @@ import { Server } from '@/services/servers.service';
 import { MariaDBTemplate } from '@/services/mariadb-templates.service';
 import { containerCreationService, ContainerItem } from '@/services/container-creation.service';
 import { useToast } from '@/hooks/use-toast';
+import { TemplateCombobox } from '@/components/mariadb-templates/template-combobox';
+import { TemplateDrawer } from '@/components/mariadb-templates/template-drawer';
 
 interface ContainerCreationFormProps {
   servers: Server[];
@@ -29,6 +31,8 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
   const [serverId, setServerId] = useState(servers[0]?.id || '');
   const [notifyEmail, setNotifyEmail] = useState('');
   const [showPasswords, setShowPasswords] = useState<Record<string, boolean>>({});
+  const [showTemplateDrawer, setShowTemplateDrawer] = useState(false);
+  const [localTemplates, setLocalTemplates] = useState<MariaDBTemplate[]>(templates);
   const [containers, setContainers] = useState<ContainerRow[]>([
     {
       id: crypto.randomUUID(),
@@ -61,6 +65,22 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
   const removeRow = (id: string) => {
     if (containers.length === 1) return;
     setContainers(containers.filter(c => c.id !== id));
+  };
+
+  const handleTemplateCreated = async (templateId: string) => {
+    // Recargar templates
+    try {
+      const response = await fetch('/api/mariadb-templates');
+      const data = await response.json();
+      setLocalTemplates(data);
+      
+      // Actualizar el primer contenedor con la nueva plantilla
+      if (containers.length > 0) {
+        updateRow(containers[0].id, 'templateId', templateId);
+      }
+    } catch (error) {
+      console.error('Error al recargar templates:', error);
+    }
   };
 
   const updateRow = (id: string, field: keyof ContainerItem, value: any) => {
@@ -216,21 +236,12 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
                       />
                     </td>
                     <td className="p-2">
-                      <Select
+                      <TemplateCombobox
+                        templates={localTemplates}
                         value={container.templateId}
                         onValueChange={(value) => updateRow(container.id, 'templateId', value)}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {templates.map(template => (
-                            <SelectItem key={template.id} value={template.id}>
-                              {template.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        onCreateNew={() => setShowTemplateDrawer(true)}
+                      />
                     </td>
                     <td className="p-2">
                       <Input
@@ -299,6 +310,12 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
           </div>
         </CardContent>
       </Card>
+
+      <TemplateDrawer
+        open={showTemplateDrawer}
+        onOpenChange={setShowTemplateDrawer}
+        onSuccess={handleTemplateCreated}
+      />
     </form>
   );
 }
