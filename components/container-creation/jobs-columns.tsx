@@ -16,7 +16,8 @@ export const jobsColumns: ColumnDef<ContainerCreationJob>[] = [
     ),
   },
   {
-    accessorKey: 'server.name',
+    id: 'serverName',
+    accessorFn: (row) => row.server?.name,
     header: ({ column }) => {
       return (
         <Button
