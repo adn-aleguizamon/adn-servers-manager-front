@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Trash2, Plus, Eye, EyeOff } from 'lucide-react';
 import { Server } from '@/services/servers.service';
-import { MariaDBTemplate } from '@/services/mariadb-templates.service';
+import { MariaDBTemplate, mariadbTemplatesService } from '@/services/mariadb-templates.service';
 import { containerCreationService, ContainerItem } from '@/services/container-creation.service';
 import { useToast } from '@/hooks/use-toast';
 import { TemplateCombobox } from '@/components/mariadb-templates/template-combobox';
@@ -70,8 +70,7 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
   const handleTemplateCreated = async (templateId: string) => {
     // Recargar templates
     try {
-      const response = await fetch('/api/mariadb-templates');
-      const data = await response.json();
+      const data = await mariadbTemplatesService.getAll();
       setLocalTemplates(data);
       
       // Actualizar el primer contenedor con la nueva plantilla

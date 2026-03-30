@@ -41,36 +41,36 @@ export interface CreateServerDto {
 export const serversService = {
   async getAll(type?: string): Promise<Server[]> {
     const params = type ? { type } : {};
-    const response = await apiClient.get('/api/servers', { params });
+    const response = await apiClient.get('/servers', { params });
     return response.data;
   },
 
   async getOne(id: string): Promise<Server> {
-    const response = await apiClient.get(`/api/servers/${id}`);
+    const response = await apiClient.get(`/servers/${id}`);
     return response.data;
   },
 
   async create(data: CreateServerDto): Promise<Server> {
-    const response = await apiClient.post('/api/servers', data);
+    const response = await apiClient.post('/servers', data);
     return response.data;
   },
 
   async update(id: string, data: Partial<CreateServerDto>): Promise<Server> {
-    const response = await apiClient.patch(`/api/servers/${id}`, data);
+    const response = await apiClient.patch(`/servers/${id}`, data);
     return response.data;
   },
 
   async delete(id: string): Promise<void> {
-    await apiClient.delete(`/api/servers/${id}`);
+    await apiClient.delete(`/servers/${id}`);
   },
 
   async ping(id: string): Promise<{ success: boolean; latency?: number; error?: string }> {
-    const response = await apiClient.post(`/api/servers/${id}/ping`);
+    const response = await apiClient.post(`/servers/${id}/ping`);
     return response.data;
   },
 
   async syncContainers(id: string): Promise<{ success: boolean; containersFound: number; message: string }> {
-    const response = await apiClient.post(`/api/servers/${id}/sync-containers`);
+    const response = await apiClient.post(`/servers/${id}/sync-containers`);
     return response.data;
   },
 };

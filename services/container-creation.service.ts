@@ -65,39 +65,39 @@ export interface MariaDBContainer {
 
 export const containerCreationService = {
   async createBatch(data: CreateBatchDto): Promise<ContainerCreationJob> {
-    const response = await apiClient.post('/api/container-creation/batch', data);
+    const response = await apiClient.post('/container-creation/batch', data);
     return response.data;
   },
 
   async getJobs(serverId?: string): Promise<ContainerCreationJob[]> {
     const params = serverId ? { serverId } : {};
-    const response = await apiClient.get('/api/container-creation/jobs', { params });
+    const response = await apiClient.get('/container-creation/jobs', { params });
     return response.data;
   },
 
   async getJob(id: string): Promise<ContainerCreationJob> {
-    const response = await apiClient.get(`/api/container-creation/jobs/${id}`);
+    const response = await apiClient.get(`/container-creation/jobs/${id}`);
     return response.data;
   },
 
   async getJobLogs(id: string): Promise<any[]> {
-    const response = await apiClient.get(`/api/container-creation/jobs/${id}/logs`);
+    const response = await apiClient.get(`/container-creation/jobs/${id}/logs`);
     return response.data;
   },
 
   async cancelJob(id: string): Promise<ContainerCreationJob> {
-    const response = await apiClient.delete(`/api/container-creation/jobs/${id}`);
+    const response = await apiClient.delete(`/container-creation/jobs/${id}`);
     return response.data;
   },
 
   async getContainers(serverId?: string): Promise<MariaDBContainer[]> {
     const params = serverId ? { serverId } : {};
-    const response = await apiClient.get('/api/container-creation/containers', { params });
+    const response = await apiClient.get('/container-creation/containers', { params });
     return response.data;
   },
 
   async syncContainers(serverId: string): Promise<any> {
-    const response = await apiClient.post(`/api/container-creation/sync/${serverId}`);
+    const response = await apiClient.post(`/container-creation/sync/${serverId}`);
     return response.data;
   },
 
