@@ -2,9 +2,6 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Activity, RefreshCw, FileEdit, Loader2 } from 'lucide-react';
-import { containersService } from '@/services/containers.service';
-import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
   DialogContent,
@@ -12,18 +9,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Loader2, FileEdit, Trash2 } from 'lucide-react';
+import { containersService } from '@/services/containers.service';
+import { useToast } from '@/hooks/use-toast';
+import { useContainerActions } from './containers-data-table';
 
 interface ContainerActionsProps {
   containerId: string;
   containerName: string;
-  onRefresh?: () => void;
 }
 
-export function ContainerActions({ containerId, containerName, onRefresh }: ContainerActionsProps) {
+export function ContainerActions({ containerId, containerName }: ContainerActionsProps) {
   const { toast } = useToast();
+  const { updateContainerStatus } = useContainerActions();
   const [loading, setLoading] = useState<string | null>(null);
-  const [healthData, setHealthData] = useState<any>(null);
-  const [showHealthDialog, setShowHealthDialog] = useState(false);
 
   const handleUpdateConfig = async () => {
     try {
@@ -33,11 +32,11 @@ export function ContainerActions({ containerId, containerName, onRefresh }: Cont
         title: 'Éxito',
         description: result.message || 'Configuración actualizada correctamente',
       });
-      onRefresh?.();
-    } catch (error: any) {
+      await updateContainerStatus(containerId);
+    } catch (error: unknown) {
       toast({
         title: 'Error',
-        description: error.message || 'Error al actualizar configuración',
+        description: (error as Error).message || 'Error al actualizar configuración',
         variant: 'destructive',
       });
     } finally {
@@ -45,51 +44,31 @@ export function ContainerActions({ containerId, containerName, onRefresh }: Cont
     }
   };
 
-  const handlePing = async () => {
-    try {
-      setLoading('ping');
-      const result = await containersService.ping(containerId);
-      if (result.success) {
-        toast({
-          title: 'Ping Exitoso',
-          description: `Latencia: ${result.latency}ms`,
-        });
-      } else {
-        toast({
-          title: 'Ping Fallido',
-          description: result.message || 'El contenedor no responde',
-          variant: 'destructive',
-        });
-      }
-    } catch (error: any) {
-      toast({
-        title: 'Error',
-        description: error.message || 'Error al hacer ping',
-        variant: 'destructive',
-      });
-    } finally {
-      setLoading(null);
+  const handleDelete = async () => {
+    if (!confirm(`¿Estás seguro de eliminar el contenedor ${containerName}? Esta acción solo lo eliminará de la base de datos, no del servidor remoto.`)) {
+      return;
     }
-  };
 
-  const handleHealthCheck = async () => {
     try {
-      setLoading('health');
-      const result = await containersService.healthCheck(containerId);
+      setLoading('delete');
+      const result = await containersService.delete(containerId);
       if (result.success) {
-        setHealthData(result.data);
-        setShowHealthDialog(true);
+        toast({
+          title: 'Contenedor Eliminado',
+          description: result.message || 'El contenedor ha sido eliminado de la base de datos',
+        });
+        window.location.reload();
       } else {
         toast({
-          title: 'Health Check Fallido',
-          description: result.message || 'No se pudo obtener el estado de salud',
+          title: 'Error al Eliminar',
+          description: 'No se pudo eliminar el contenedor',
           variant: 'destructive',
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: 'Error',
-        description: error.message || 'Error al verificar salud',
+        description: (error as Error).message || 'Error al eliminar contenedor',
         variant: 'destructive',
       });
     } finally {
@@ -116,63 +95,17 @@ export function ContainerActions({ containerId, containerName, onRefresh }: Cont
         <Button
           variant="ghost"
           size="sm"
-          title="Ping/Status Docker"
-          onClick={handlePing}
+          title="Eliminar contenedor de BD"
+          onClick={handleDelete}
           disabled={loading !== null}
         >
-          {loading === 'ping' ? (
+          {loading === 'delete' ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <RefreshCw className="h-4 w-4" />
-          )}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          title="Health Check MariaDB"
-          onClick={handleHealthCheck}
-          disabled={loading !== null}
-        >
-          {loading === 'health' ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Activity className="h-4 w-4" />
+            <Trash2 className="h-4 w-4 text-destructive" />
           )}
         </Button>
       </div>
-
-      <Dialog open={showHealthDialog} onOpenChange={setShowHealthDialog}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Health Check - {containerName}</DialogTitle>
-            <DialogDescription>
-              Estado de salud del contenedor MariaDB
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            {healthData && (
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Estado</p>
-                  <p className="text-lg font-semibold">{healthData.status || 'N/A'}</p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Conexiones</p>
-                  <p className="text-lg font-semibold">{healthData.connections || 'N/A'}</p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Uptime</p>
-                  <p className="text-lg font-semibold">{healthData.uptime || 'N/A'}</p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Versión</p>
-                  <p className="text-lg font-semibold">{healthData.version || 'N/A'}</p>
-                </div>
-              </div>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

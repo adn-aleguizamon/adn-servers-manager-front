@@ -10,6 +10,7 @@ import { serversService, Server } from '@/services/servers.service';
 export default function ContainersPage() {
   const [showScanModal, setShowScanModal] = useState(false);
   const [servers, setServers] = useState<Server[]>([]);
+  const [existingContainers, setExistingContainers] = useState<string[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -50,6 +51,7 @@ export default function ContainersPage() {
         open={showScanModal}
         onOpenChange={setShowScanModal}
         servers={servers}
+        existingContainers={existingContainers}
         onSuccess={handleScanSuccess}
       />
     </div>

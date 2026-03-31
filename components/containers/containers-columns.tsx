@@ -3,8 +3,10 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown, Loader2 } from 'lucide-react';
 import { ContainerActions } from './container-actions';
+import { StatusBadge } from './status-badge';
+import { MariaDBStatusBadge } from './mariadb-status-badge';
 
 export interface MariaDBContainer {
   id: string;
@@ -15,6 +17,7 @@ export interface MariaDBContainer {
   innodbBufferPoolSize: string;
   memoryLimit: string;
   status: string;
+  mariadbStatus: string;
   createdAt: Date;
   server?: {
     id: string;
@@ -63,11 +66,26 @@ export const containersColumns: ColumnDef<MariaDBContainer>[] = [
   },
   {
     accessorKey: 'status',
-    header: 'Estado',
+    header: 'Estado Contenedor',
     cell: ({ row }) => {
-      const status = row.getValue('status') as string;
-      const variant = status === 'running' ? 'default' : 'secondary';
-      return <Badge variant={variant}>{status}</Badge>;
+      return (
+        <StatusBadge
+          containerId={row.original.id}
+          status={row.getValue('status') as string}
+        />
+      );
+    },
+  },
+  {
+    accessorKey: 'mariadbStatus',
+    header: 'Estado MariaDB',
+    cell: ({ row }) => {
+      return (
+        <MariaDBStatusBadge
+          containerId={row.original.id}
+          mariadbStatus={row.getValue('mariadbStatus') as string}
+        />
+      );
     },
   },
   {

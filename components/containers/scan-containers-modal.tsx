@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2, CheckCircle2, XCircle } from 'lucide-react';
-import { containersService } from '@/services/containers.service';
+import { containersService, ScannedContainer } from '@/services/containers.service';
 import { useToast } from '@/hooks/use-toast';
 import { Server } from '@/services/servers.service';
 
@@ -22,20 +22,11 @@ interface ScanContainersModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   servers: Server[];
+  existingContainers: string[];
   onSuccess?: () => void;
 }
 
-interface ScannedContainer {
-  id: string;
-  name: string;
-  slug: string;
-  port: number;
-  state: string;
-  exists: boolean;
-  existingId?: string;
-}
-
-export function ScanContainersModal({ open, onOpenChange, servers, onSuccess }: ScanContainersModalProps) {
+export function ScanContainersModal({ open, onOpenChange, servers, existingContainers, onSuccess }: ScanContainersModalProps) {
   const { toast } = useToast();
   const [serverId, setServerId] = useState('');
   const [scanning, setScanning] = useState(false);
@@ -68,10 +59,10 @@ export function ScanContainersModal({ open, onOpenChange, servers, onSuccess }: 
         title: 'Escaneo Completado',
         description: `Se encontraron ${containers.length} contenedores MariaDB`,
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: 'Error',
-        description: error.message || 'Error al escanear contenedores',
+        description: (error as Error).message || 'Error al escanear contenedores',
         variant: 'destructive',
       });
     } finally {
@@ -103,10 +94,10 @@ export function ScanContainersModal({ open, onOpenChange, servers, onSuccess }: 
 
       onSuccess?.();
       handleClose();
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: 'Error',
-        description: error.message || 'Error al importar contenedores',
+        description: (error as Error).message || 'Error al importar contenedores',
         variant: 'destructive',
       });
     } finally {
@@ -158,9 +149,9 @@ export function ScanContainersModal({ open, onOpenChange, servers, onSuccess }: 
                   <SelectValue placeholder="Selecciona un servidor" />
                 </SelectTrigger>
                 <SelectContent>
-                  {servers.map(server => (
-                    <SelectItem key={server.id} value={server.id}>
-                      {server.name} ({server.ipAddress})
+                  {servers.map(serverItem => (
+                    <SelectItem key={serverItem.id} value={serverItem.id}>
+                      {serverItem.name} ({serverItem.ipAddress})
                     </SelectItem>
                   ))}
                 </SelectContent>

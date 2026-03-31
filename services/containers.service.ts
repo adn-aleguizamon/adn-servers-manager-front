@@ -1,21 +1,28 @@
 import { apiClient } from '@/lib/api-client';
 
+export interface ScannedContainer {
+  id: string;
+  name: string;
+  slug: string;
+  port: number;
+  status: string;
+  image: string;
+  state: string;
+  exists: boolean;
+  existingId?: string;
+}
+
 export interface MariaDBContainer {
   id: string;
+  serverId: string;
   clientName: string;
   slug: string;
   port: number;
   containerName: string;
-  innodbBufferPoolSize: string;
-  memoryLimit: string;
   status: string;
-  createdAt: Date;
-  serverId: string;
-  templateId: string;
-  server?: {
-    id: string;
-    name: string;
-  };
+  mariadbStatus: string;
+  createdAt: string;
+  updatedAt: string;
   template?: {
     id: string;
     name: string;
@@ -51,12 +58,12 @@ export const containersService = {
     return response.data;
   },
 
-  async ping(id: string): Promise<{ success: boolean; message?: string; latency?: number }> {
+  async ping(id: string): Promise<{ success: boolean; message?: string; latency?: number; status?: string; error?: string; agentVersion?: string; agentStatus?: string }> {
     const response = await apiClient.post(`/container-creation/containers/${id}/ping`);
     return response.data;
   },
 
-  async healthCheck(id: string): Promise<{ success: boolean; data?: any; message?: string }> {
+  async healthCheck(id: string): Promise<{ success: boolean; data?: Record<string, unknown>; message?: string }> {
     const response = await apiClient.post(`/container-creation/containers/${id}/health-check`);
     return response.data;
   },
@@ -66,7 +73,7 @@ export const containersService = {
     return response.data;
   },
 
-  async scanContainers(serverId: string): Promise<any[]> {
+  async scanContainers(serverId: string): Promise<ScannedContainer[]> {
     const response = await apiClient.post(`/container-creation/scan/${serverId}`);
     return response.data;
   },
@@ -76,6 +83,11 @@ export const containersService = {
       serverId,
       containerIds,
     });
+    return response.data;
+  },
+
+  async delete(id: string): Promise<{ success: boolean; message: string }> {
+    const response = await apiClient.delete(`/container-creation/containers/${id}`);
     return response.data;
   },
 };
