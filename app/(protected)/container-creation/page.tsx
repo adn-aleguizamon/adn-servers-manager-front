@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Plus, Server, Database } from 'lucide-react';
@@ -11,6 +12,7 @@ import { JobsDataTable } from '@/components/container-creation/jobs-data-table';
 import { useToast } from '@/hooks/use-toast';
 
 export default function ContainerCreationPage() {
+  const router = useRouter();
   const [servers, setServers] = useState<ServerType[]>([]);
   const [templates, setTemplates] = useState<MariaDBTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -107,12 +109,12 @@ export default function ContainerCreationPage() {
           servers={servers}
           templates={templates}
           onCancel={() => setShowForm(false)}
-          onSuccess={() => {
-            setShowForm(false);
+          onSuccess={(jobId: string) => {
             toast({
-              title: 'Éxito',
-              description: 'Lote creado exitosamente',
+              title: 'Lote Creado',
+              description: 'Redirigiendo a la página de progreso...',
             });
+            router.push(`/container-creation/jobs/${jobId}`);
           }}
         />
       ) : (

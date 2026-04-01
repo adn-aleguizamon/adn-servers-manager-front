@@ -6,6 +6,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Trash2, Plus, Eye, EyeOff } from 'lucide-react';
 import { Server } from '@/services/servers.service';
 import { MariaDBTemplate, mariadbTemplatesService } from '@/services/mariadb-templates.service';
@@ -18,7 +28,7 @@ interface ContainerCreationFormProps {
   servers: Server[];
   templates: MariaDBTemplate[];
   onCancel: () => void;
-  onSuccess: () => void;
+  onSuccess: (jobId: string) => void;
 }
 
 interface ContainerRow extends ContainerItem {
@@ -32,6 +42,7 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
   const [notifyEmail, setNotifyEmail] = useState('');
   const [showPasswords, setShowPasswords] = useState<Record<string, boolean>>({});
   const [showTemplateDrawer, setShowTemplateDrawer] = useState(false);
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [localTemplates, setLocalTemplates] = useState<MariaDBTemplate[]>(templates);
   const [containers, setContainers] = useState<ContainerRow[]>([
     {
@@ -107,32 +118,36 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
+  const handleCreateClick = () => {
     // Validate
     for (const container of containers) {
       if (!container.clientName || !container.slug || !container.port || !container.mysqlRootPassword) {
         toast({
-          title: 'Validation Error',
-          description: 'Please fill all required fields',
+          title: 'Error de Validación',
+          description: 'Por favor completa todos los campos requeridos',
           variant: 'destructive',
         });
         return;
       }
     }
 
+    // Mostrar diálogo de confirmación
+    setShowConfirmDialog(true);
+  };
+
+  const handleConfirmCreate = async () => {
     try {
       setLoading(true);
+      setShowConfirmDialog(false);
       
-      await containerCreationService.createBatch({
+      const job = await containerCreationService.createBatch({
         serverId,
         containers: containers.map(({ id, ...rest }) => rest),
         notifyEmail: notifyEmail || undefined,
         createdBy: 'user',
       });
       
-      onSuccess();
+      onSuccess(job.id);
     } catch (error: any) {
       toast({
         title: 'Error',
@@ -145,7 +160,7 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <div>
       <Card className="mb-6">
         <CardHeader>
           <CardTitle>Configuración del Lote</CardTitle>
@@ -303,7 +318,7 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
             <Button type="button" variant="outline" onClick={onCancel}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={loading}>
+            <Button type="button" onClick={handleCreateClick} disabled={loading}>
               {loading ? 'Creando...' : `Crear ${containers.length} Contenedor${containers.length > 1 ? 'es' : ''}`}
             </Button>
           </div>
@@ -315,6 +330,25 @@ export function ContainerCreationForm({ servers, templates, onCancel, onSuccess 
         onOpenChange={setShowTemplateDrawer}
         onSuccess={handleTemplateCreated}
       />
-    </form>
+
+      <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar Creación de Contenedores</AlertDialogTitle>
+            <AlertDialogDescription>
+              Estás a punto de crear <strong>{containers.length} contenedor{containers.length > 1 ? 'es' : ''}</strong> en el servidor <strong>{servers.find(s => s.id === serverId)?.name}</strong>.
+              <br /><br />
+              Esta acción desplegará los contenedores en el servidor remoto. ¿Deseas continuar?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={loading}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmCreate} disabled={loading}>
+              {loading ? 'Creando...' : 'Sí, Crear Contenedores'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }

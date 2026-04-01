@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { mariadbTemplatesService } from '@/services/mariadb-templates.service';
 
 interface TemplateDrawerProps {
   open: boolean;
@@ -47,22 +48,10 @@ export function TemplateDrawer({ open, onOpenChange, onSuccess }: TemplateDrawer
     try {
       setLoading(true);
       
-      const response = await fetch('/api/mariadb-templates', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...formData,
-          createdBy: 'user',
-        }),
+      const result = await mariadbTemplatesService.create({
+        ...formData,
+        createdBy: 'user',
       });
-
-      if (!response.ok) {
-        throw new Error('Error al crear la plantilla');
-      }
-
-      const result = await response.json();
       
       toast({
         title: 'Éxito',
@@ -94,15 +83,15 @@ export function TemplateDrawer({ open, onOpenChange, onSuccess }: TemplateDrawer
 
   return (
     <Sheet open={open} onOpenChange={handleClose}>
-      <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
-        <SheetHeader>
+      <SheetContent className="w-full sm:max-w-xl overflow-y-auto p-6">
+        <SheetHeader className="mb-6">
           <SheetTitle>Nueva Plantilla MariaDB</SheetTitle>
           <SheetDescription>
             Crea una nueva plantilla de configuración para contenedores MariaDB
           </SheetDescription>
         </SheetHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="name">Nombre *</Label>
             <Input
