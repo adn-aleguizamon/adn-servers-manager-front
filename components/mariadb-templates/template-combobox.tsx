@@ -22,6 +22,10 @@ interface Template {
   id: string;
   name: string;
   description?: string;
+  servers?: Array<{
+    id: string;
+    name: string;
+  }>;
 }
 
 interface TemplateComboboxProps {
@@ -54,10 +58,10 @@ export function TemplateCombobox({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-full p-0" align="start">
+      <PopoverContent className="w-[400px] p-0" align="start">
         <Command>
           <CommandInput placeholder="Buscar plantilla..." />
-          <CommandList>
+          <CommandList className="max-h-[400px]">
             <CommandEmpty>No se encontraron plantillas.</CommandEmpty>
             <CommandGroup>
               {templates.map((template) => (
@@ -75,10 +79,15 @@ export function TemplateCombobox({
                       value === template.id ? 'opacity-100' : 'opacity-0'
                     )}
                   />
-                  <div className="flex flex-col">
-                    <span>{template.name}</span>
-                    {template.description && (
+                  <div className="flex flex-col flex-1">
+                    <span className="font-medium">{template.name}</span>
+                    {template.servers && template.servers.length > 0 && (
                       <span className="text-xs text-muted-foreground">
+                        {template.servers.map(s => s.name).join(', ')}
+                      </span>
+                    )}
+                    {template.description && (
+                      <span className="text-xs text-muted-foreground italic">
                         {template.description}
                       </span>
                     )}

@@ -10,6 +10,10 @@ export interface MariaDBTemplate {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+  servers?: Array<{
+    id: string;
+    name: string;
+  }>;
 }
 
 export interface CreateTemplateDto {
