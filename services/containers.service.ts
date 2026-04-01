@@ -42,6 +42,7 @@ export interface ContainersResponse {
 export const containersService = {
   async getAll(params?: {
     serverId?: string;
+    search?: string;
     page?: number;
     limit?: number;
     sortBy?: string;
@@ -49,6 +50,7 @@ export const containersService = {
   }): Promise<ContainersResponse> {
     const queryParams = new URLSearchParams();
     if (params?.serverId) queryParams.append('serverId', params.serverId);
+    if (params?.search) queryParams.append('search', params.search);
     if (params?.page) queryParams.append('page', params.page.toString());
     if (params?.limit) queryParams.append('limit', params.limit.toString());
     if (params?.sortBy) queryParams.append('sortBy', params.sortBy);
@@ -86,8 +88,13 @@ export const containersService = {
     return response.data;
   },
 
-  async delete(id: string): Promise<{ success: boolean; message: string }> {
+  async delete(id: string): Promise<{ success: boolean; message?: string }> {
     const response = await apiClient.delete(`/container-creation/containers/${id}`);
+    return response.data;
+  },
+
+  async updateContainer(id: string, data: { memoryLimit: string; mycnfContent: string }): Promise<any> {
+    const response = await apiClient.patch(`/container-creation/containers/${id}/update`, data);
     return response.data;
   },
 };

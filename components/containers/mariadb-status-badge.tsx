@@ -47,12 +47,22 @@ export function MariaDBStatusBadge({ containerId, mariadbStatus }: MariaDBStatus
     }
   };
 
-  const variant = mariadbStatus === 'healthy' ? 'default' : mariadbStatus === 'unhealthy' ? 'destructive' : 'secondary';
+  const getStatusStyle = () => {
+    switch (mariadbStatus) {
+      case 'healthy':
+        return 'bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900 dark:text-green-300';
+      case 'unhealthy':
+        return 'bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900 dark:text-red-300';
+      case 'unknown':
+        return 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200 dark:bg-yellow-900 dark:text-yellow-300';
+      default:
+        return 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-900 dark:text-gray-300';
+    }
+  };
 
   return (
     <Badge
-      variant={variant}
-      className="cursor-pointer hover:opacity-80 transition-opacity"
+      className={`cursor-pointer transition-opacity ${getStatusStyle()}`}
       onClick={handleClick}
       title="Click para verificar estado de MariaDB"
     >

@@ -7,6 +7,7 @@ import { ArrowUpDown, Loader2 } from 'lucide-react';
 import { ContainerActions } from './container-actions';
 import { StatusBadge } from './status-badge';
 import { MariaDBStatusBadge } from './mariadb-status-badge';
+import { ViewMyCnfModal } from './view-mycnf-modal';
 
 export interface MariaDBContainer {
   id: string;
@@ -26,6 +27,7 @@ export interface MariaDBContainer {
   template?: {
     id: string;
     name: string;
+    configContent: string;
   };
 }
 
@@ -57,12 +59,30 @@ export const containersColumns: ColumnDef<MariaDBContainer>[] = [
   {
     accessorKey: 'template.name',
     header: 'Plantilla',
-    cell: ({ row }) => row.original.template?.name || 'Sin plantilla',
+    cell: ({ row }) => {
+      const template = row.original.template;
+      if (!template) return 'Sin plantilla';
+      
+      return (
+        <div className="flex items-center gap-2">
+          <span>{template.name}</span>
+          <ViewMyCnfModal 
+            templateName={template.name}
+            configContent={template.configContent}
+          />
+        </div>
+      );
+    },
   },
   {
     accessorKey: 'memoryLimit',
-    header: 'Memoria',
+    header: 'Memoria C.',
     cell: ({ row }) => <div className="text-center">{row.getValue('memoryLimit')}</div>,
+  },
+  {
+    accessorKey: 'innodbBufferPoolSize',
+    header: 'Memoria M.',
+    cell: ({ row }) => <div className="text-center">{row.getValue('innodbBufferPoolSize')}</div>,
   },
   {
     accessorKey: 'status',
@@ -108,13 +128,13 @@ export const containersColumns: ColumnDef<MariaDBContainer>[] = [
   {
     id: 'actions',
     header: 'Acciones',
-    cell: ({ row }) => {
-      return (
-        <ContainerActions
-          containerId={row.original.id}
-          containerName={row.original.clientName}
-        />
-      );
-    },
+    cell: ({ row }) => (
+      <ContainerActions
+        containerId={row.original.id}
+        containerName={row.original.clientName}
+        currentMemory={row.original.memoryLimit}
+        currentMycnf={row.original.template?.configContent || ''}
+      />
+    ),
   },
 ];

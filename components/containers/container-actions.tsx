@@ -9,20 +9,25 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Loader2, FileEdit, Trash2 } from 'lucide-react';
+import { Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { containersService } from '@/services/containers.service';
 import { useToast } from '@/hooks/use-toast';
 import { useContainerActions } from './containers-data-table';
+import { DeleteContainerDialog } from './delete-container-dialog';
+import { UpdateContainerModal } from './update-container-modal';
 
 interface ContainerActionsProps {
   containerId: string;
   containerName: string;
+  currentMemory: string;
+  currentMycnf: string;
 }
 
-export function ContainerActions({ containerId, containerName }: ContainerActionsProps) {
+export function ContainerActions({ containerId, containerName, currentMemory, currentMycnf }: ContainerActionsProps) {
   const { toast } = useToast();
   const { updateContainerStatus } = useContainerActions();
   const [loading, setLoading] = useState<string | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   const handleUpdateConfig = async () => {
     try {
@@ -44,13 +49,14 @@ export function ContainerActions({ containerId, containerName }: ContainerAction
     }
   };
 
-  const handleDelete = async () => {
-    if (!confirm(`¿Estás seguro de eliminar el contenedor ${containerName}? Esta acción solo lo eliminará de la base de datos, no del servidor remoto.`)) {
-      return;
-    }
+  const handleDeleteClick = () => {
+    setDeleteDialogOpen(true);
+  };
 
+  const handleDeleteConfirm = async () => {
     try {
       setLoading('delete');
+      setDeleteDialogOpen(false);
       const result = await containersService.delete(containerId);
       if (result.success) {
         toast({
@@ -79,24 +85,30 @@ export function ContainerActions({ containerId, containerName }: ContainerAction
   return (
     <>
       <div className="flex gap-2">
+        <UpdateContainerModal
+          containerId={containerId}
+          containerName={containerName}
+          currentMemory={currentMemory}
+          currentMycnf={currentMycnf}
+        />
         <Button
           variant="ghost"
           size="sm"
-          title="Actualizar my.cnf"
+          title="Sincronizar Remoto → Local"
           onClick={handleUpdateConfig}
           disabled={loading !== null}
         >
           {loading === 'config' ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <FileEdit className="h-4 w-4" />
+            <RefreshCw className="h-4 w-4" />
           )}
         </Button>
         <Button
           variant="ghost"
           size="sm"
           title="Eliminar contenedor de BD"
-          onClick={handleDelete}
+          onClick={handleDeleteClick}
           disabled={loading !== null}
         >
           {loading === 'delete' ? (
@@ -106,6 +118,13 @@ export function ContainerActions({ containerId, containerName }: ContainerAction
           )}
         </Button>
       </div>
+
+      <DeleteContainerDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        containerName={containerName}
+        onConfirm={handleDeleteConfirm}
+      />
     </>
   );
 }
