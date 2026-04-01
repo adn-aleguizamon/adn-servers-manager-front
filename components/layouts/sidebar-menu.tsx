@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Camera } from "lucide-react";
+import { Camera, Server, Database, Container } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/hooks/use-sidebar";
 import {
@@ -13,7 +13,32 @@ import {
 
 const menuSections = [
   {
-    title: "NetCup",
+    title: "SERVIDORES",
+    items: [
+      {
+        label: "Servidores ADN",
+        href: "/servers",
+        icon: Server,
+      },
+    ],
+  },
+  {
+    title: "CONTENEDORES MARIADB",
+    items: [
+      {
+        label: "Contenedores",
+        href: "/containers",
+        icon: Database,
+      },
+      {
+        label: "Desplegar en Lote",
+        href: "/container-creation",
+        icon: Container,
+      },
+    ],
+  },
+  {
+    title: "NETCUP",
     items: [
       {
         label: "Snapshots",
