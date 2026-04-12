@@ -272,3 +272,39 @@ export const resolveAlert = async (id: string, userId: string): Promise<Alert> =
   const response = await apiClient.patch(`/alerts/${id}/resolve`, { userId });
   return response.data;
 };
+
+// Dashboard
+export interface DashboardStats {
+  totalDatabases: number;
+  activeDatabases: number;
+  totalServers: number;
+  activeServers: number;
+  backupCoverage: number;
+  databasesWithBackup: number;
+  criticalDatabases: number;
+  coverageHistory: Array<{ date: string; coverage: number }>;
+  healthHistory: Array<{ date: string; healthy: number; warning: number; critical: number }>;
+}
+
+export interface RecentActivity {
+  id: string;
+  type: 'backup' | 'health_check' | 'sync' | 'alert';
+  description: string;
+  timestamp: string;
+  status: 'success' | 'warning' | 'error';
+}
+
+export const getDashboardStats = async (): Promise<DashboardStats> => {
+  const response = await apiClient.get('/dashboard/stats');
+  return response.data;
+};
+
+export const getCriticalDatabases = async (): Promise<Database[]> => {
+  const response = await apiClient.get('/dashboard/critical-databases');
+  return response.data;
+};
+
+export const getRecentActivity = async (params?: { limit?: number }): Promise<RecentActivity[]> => {
+  const response = await apiClient.get('/dashboard/recent-activity', { params });
+  return response.data;
+};
