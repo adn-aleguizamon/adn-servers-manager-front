@@ -48,6 +48,25 @@ export const getDatabaseServer = async (id: string): Promise<DatabaseServer> => 
   return response.data;
 };
 
+export const createDatabaseServer = async (data: Partial<DatabaseServer>): Promise<DatabaseServer> => {
+  const response = await apiClient.post('/database-servers', data);
+  return response.data;
+};
+
+export const updateDatabaseServer = async (id: string, data: Partial<DatabaseServer>): Promise<DatabaseServer> => {
+  const response = await apiClient.patch(`/database-servers/${id}`, data);
+  return response.data;
+};
+
+export const deleteDatabaseServer = async (id: string): Promise<void> => {
+  await apiClient.delete(`/database-servers/${id}`);
+};
+
+export const testDatabaseServerConnection = async (id: string) => {
+  const response = await apiClient.post(`/database-servers/${id}/test-connection`);
+  return response.data;
+};
+
 // Databases
 export const getDatabases = async (params?: Record<string, unknown>): Promise<PaginatedResponse<Database>> => {
   const response = await apiClient.get('/databases', { params });
