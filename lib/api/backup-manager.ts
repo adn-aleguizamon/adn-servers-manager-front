@@ -59,6 +59,29 @@ export interface InventoryCycle {
   updatedAt: string;
 }
 
+export interface BackupLog {
+  id: string;
+  databaseId: string;
+  serverId: string;
+  backupType: 'full' | 'incremental';
+  status: 'success' | 'failed' | 'in_progress';
+  source: 'container' | 'external';
+  sizeBytes: number | null;
+  backupPath: string | null;
+  startedAt: string;
+  completedAt: string | null;
+  errorMessage: string | null;
+  metadata: Record<string, unknown> | null;
+  database?: {
+    databaseName: string;
+  };
+  server?: {
+    name: string;
+  };
+  createdAt: string;
+  updatedAt: string;
+}
+
 // Database Servers
 export const getDatabaseServers = async (params?: Record<string, unknown>): Promise<PaginatedResponse<DatabaseServer>> => {
   const response = await apiClient.get('/database-servers', { params });
@@ -136,5 +159,21 @@ export const getLatestInventory = async (): Promise<InventoryCycle> => {
 
 export const createInventoryCycle = async (data: { inventoryDate: string; triggeredBy: 'scheduled' | 'manual' }): Promise<InventoryCycle> => {
   const response = await apiClient.post('/inventory-cycles', data);
+  return response.data;
+};
+
+// Backup Logs
+export const getBackupLogs = async (params?: Record<string, unknown>): Promise<PaginatedResponse<BackupLog>> => {
+  const response = await apiClient.get('/backup-logs', { params });
+  return response.data;
+};
+
+export const getBackupLog = async (id: string): Promise<BackupLog> => {
+  const response = await apiClient.get(`/backup-logs/${id}`);
+  return response.data;
+};
+
+export const getBackupStatistics = async (filters?: Record<string, unknown>) => {
+  const response = await apiClient.get('/backup-logs/statistics', { params: filters });
   return response.data;
 };
