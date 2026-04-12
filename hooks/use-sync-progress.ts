@@ -1,19 +1,21 @@
 import { useSSE } from './use-sse';
 
-interface SyncProgress {
+export interface SyncProgress {
   syncId: string;
   status: 'running' | 'completed' | 'failed';
-  progress: number;
-  currentServer?: string;
   totalServers: number;
   processedServers: number;
-  currentDatabase?: string;
-  totalDatabases: number;
-  processedDatabases: number;
-  errors?: string[];
+  currentServer?: string;
+  createdDatabases: number;
+  updatedDatabases: number;
+  deactivatedDatabases: number;
+  reactivatedDatabases: number;
+  errors: string[];
+  startedAt: string;
+  completedAt?: string;
 }
 
 export function useSyncProgress(syncId: string | null) {
-  const url = syncId ? `/api/sync/progress?syncId=${syncId}` : null;
+  const url = syncId ? `/api/database-sync/progress?syncId=${syncId}` : null;
   return useSSE<SyncProgress>(url);
 }
