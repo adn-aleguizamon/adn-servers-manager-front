@@ -1,30 +1,24 @@
+import { memo } from 'react';
 import { Badge } from '@/components/ui/badge';
 
 interface PriorityBadgeProps {
-  priority: 'low' | 'normal' | 'high' | 'critical';
+  priority: 'low' | 'medium' | 'high' | 'critical' | 'normal';
 }
 
-export function PriorityBadge({ priority }: PriorityBadgeProps) {
-  const config = {
-    low: {
-      variant: 'secondary' as const,
-      label: 'Baja',
-    },
-    normal: {
-      variant: 'default' as const,
-      label: 'Normal',
-    },
-    high: {
-      variant: 'outline' as const,
-      label: 'Alta',
-    },
-    critical: {
-      variant: 'destructive' as const,
-      label: 'Crítica',
-    },
+export const PriorityBadge = memo(function PriorityBadge({ priority }: PriorityBadgeProps) {
+  const variants = {
+    low: { variant: 'secondary' as const, label: 'Baja', className: '' },
+    normal: { variant: 'default' as const, label: 'Normal', className: '' },
+    medium: { variant: 'default' as const, label: 'Media', className: '' },
+    high: { variant: 'default' as const, label: 'Alta', className: 'bg-orange-500' },
+    critical: { variant: 'destructive' as const, label: 'Crítica', className: '' },
   };
 
-  const { variant, label } = config[priority];
+  const config = variants[priority];
 
-  return <Badge variant={variant}>{label}</Badge>;
-}
+  return (
+    <Badge variant={config.variant} className={config.className}>
+      {config.label}
+    </Badge>
+  );
+});

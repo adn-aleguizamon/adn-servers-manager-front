@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -14,7 +15,7 @@ interface StatsCardProps {
   variant?: 'default' | 'success' | 'warning' | 'destructive';
 }
 
-export function StatsCard({
+export const StatsCard = memo(function StatsCard({
   title,
   value,
   description,
@@ -60,4 +61,4 @@ export function StatsCard({
       </CardContent>
     </Card>
   );
-}
+});

@@ -1,40 +1,23 @@
+import { memo } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, AlertTriangle, XCircle, HelpCircle } from 'lucide-react';
 
 interface HealthStatusBadgeProps {
   status: 'healthy' | 'warning' | 'critical' | 'unknown';
 }
 
-export function HealthStatusBadge({ status }: HealthStatusBadgeProps) {
-  const config = {
-    healthy: {
-      variant: 'default' as const,
-      icon: CheckCircle,
-      label: 'Saludable',
-    },
-    warning: {
-      variant: 'outline' as const,
-      icon: AlertTriangle,
-      label: 'Advertencia',
-    },
-    critical: {
-      variant: 'destructive' as const,
-      icon: XCircle,
-      label: 'Crítico',
-    },
-    unknown: {
-      variant: 'secondary' as const,
-      icon: HelpCircle,
-      label: 'Desconocido',
-    },
+export const HealthStatusBadge = memo(function HealthStatusBadge({ status }: HealthStatusBadgeProps) {
+  const variants = {
+    healthy: { variant: 'default' as const, label: 'Saludable', className: 'bg-green-500' },
+    warning: { variant: 'default' as const, label: 'Advertencia', className: 'bg-yellow-500' },
+    critical: { variant: 'destructive' as const, label: 'Crítico', className: '' },
+    unknown: { variant: 'secondary' as const, label: 'Desconocido', className: '' },
   };
 
-  const { variant, icon: Icon, label } = config[status];
+  const config = variants[status];
 
   return (
-    <Badge variant={variant} className="gap-1">
-      <Icon className="h-3 w-3" />
-      {label}
+    <Badge variant={config.variant} className={config.className}>
+      {config.label}
     </Badge>
   );
-}
+});

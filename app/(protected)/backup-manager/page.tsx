@@ -1,14 +1,23 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useQuery } from '@tanstack/react-query';
 import { getDashboardStats, getCriticalDatabases, getRecentActivity } from '@/lib/api/backup-manager';
 import { DashboardStats } from './_components/dashboard-stats';
-import { CoverageChart } from './_components/coverage-chart';
-import { HealthTrendChart } from './_components/health-trend-chart';
 import { CriticalDatabasesTable } from './_components/critical-databases-table';
 import { RecentActivity } from './_components/recent-activity';
 import { QuickActions } from './_components/quick-actions';
 import { Skeleton } from '@/components/ui/skeleton';
+
+const CoverageChart = dynamic(() => import('./_components/coverage-chart').then(mod => ({ default: mod.CoverageChart })), {
+  loading: () => <Skeleton className="h-64 w-full" />,
+  ssr: false,
+});
+
+const HealthTrendChart = dynamic(() => import('./_components/health-trend-chart').then(mod => ({ default: mod.HealthTrendChart })), {
+  loading: () => <Skeleton className="h-64 w-full" />,
+  ssr: false,
+});
 
 export default function BackupManagerDashboard() {
   const { data: stats, isLoading: statsLoading } = useQuery({
