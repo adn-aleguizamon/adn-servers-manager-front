@@ -107,6 +107,29 @@ export interface HealthLog {
   updatedAt: string;
 }
 
+export interface Alert {
+  id: string;
+  type: 'backup_missing' | 'backup_failed' | 'health_critical' | 'health_warning' | 'connection_failed' | 'disk_space_low';
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  status: 'active' | 'acknowledged' | 'resolved';
+  title: string;
+  message: string;
+  databaseId: string | null;
+  serverId: string | null;
+  viewedAt: string | null;
+  viewedBy: string | null;
+  resolvedAt: string | null;
+  resolvedBy: string | null;
+  database?: {
+    databaseName: string;
+  };
+  server?: {
+    name: string;
+  };
+  createdAt: string;
+  updatedAt: string;
+}
+
 // Database Servers
 export const getDatabaseServers = async (params?: Record<string, unknown>): Promise<PaginatedResponse<DatabaseServer>> => {
   const response = await apiClient.get('/database-servers', { params });
@@ -221,5 +244,31 @@ export const getHealthStatistics = async (filters?: Record<string, unknown>) => 
 
 export const getDatabasesWithIssues = async (): Promise<Database[]> => {
   const response = await apiClient.get('/databases/with-issues');
+  return response.data;
+};
+
+// Alerts
+export const getAlerts = async (params?: Record<string, unknown>): Promise<PaginatedResponse<Alert>> => {
+  const response = await apiClient.get('/alerts', { params });
+  return response.data;
+};
+
+export const getAlert = async (id: string): Promise<Alert> => {
+  const response = await apiClient.get(`/alerts/${id}`);
+  return response.data;
+};
+
+export const getAlertStatistics = async () => {
+  const response = await apiClient.get('/alerts/statistics');
+  return response.data;
+};
+
+export const acknowledgeAlert = async (id: string, userId: string): Promise<Alert> => {
+  const response = await apiClient.patch(`/alerts/${id}/acknowledge`, { userId });
+  return response.data;
+};
+
+export const resolveAlert = async (id: string, userId: string): Promise<Alert> => {
+  const response = await apiClient.patch(`/alerts/${id}/resolve`, { userId });
   return response.data;
 };
