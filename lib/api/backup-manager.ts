@@ -43,6 +43,22 @@ export interface PaginatedResponse<T> {
   };
 }
 
+export interface InventoryCycle {
+  id: string;
+  inventoryDate: string;
+  status: 'pending' | 'in_progress' | 'completed' | 'failed';
+  triggeredBy: 'scheduled' | 'manual';
+  totalDatabases: number;
+  databasesWithBackup: number;
+  databasesWithoutBackup: number;
+  healthyDatabases: number;
+  unhealthyDatabases: number;
+  startedAt: string | null;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // Database Servers
 export const getDatabaseServers = async (params?: Record<string, unknown>): Promise<PaginatedResponse<DatabaseServer>> => {
   const response = await apiClient.get('/database-servers', { params });
@@ -99,5 +115,26 @@ export const updateDatabasesBulk = async (ids: string[], data: Partial<Database>
 // Sync
 export const syncDatabases = async () => {
   const response = await apiClient.post('/database-sync/sync');
+  return response.data;
+};
+
+// Inventory Cycles
+export const getInventoryCycles = async (params?: Record<string, unknown>): Promise<PaginatedResponse<InventoryCycle>> => {
+  const response = await apiClient.get('/inventory-cycles', { params });
+  return response.data;
+};
+
+export const getInventoryCycle = async (id: string): Promise<InventoryCycle> => {
+  const response = await apiClient.get(`/inventory-cycles/${id}`);
+  return response.data;
+};
+
+export const getLatestInventory = async (): Promise<InventoryCycle> => {
+  const response = await apiClient.get('/inventory-cycles/latest');
+  return response.data;
+};
+
+export const createInventoryCycle = async (data: { inventoryDate: string; triggeredBy: 'scheduled' | 'manual' }): Promise<InventoryCycle> => {
+  const response = await apiClient.post('/inventory-cycles', data);
   return response.data;
 };
