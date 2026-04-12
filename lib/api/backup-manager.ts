@@ -82,6 +82,31 @@ export interface BackupLog {
   updatedAt: string;
 }
 
+export interface HealthLog {
+  id: string;
+  databaseId: string;
+  serverId: string;
+  status: 'healthy' | 'warning' | 'critical' | 'unknown';
+  source: 'container' | 'external';
+  tablesChecked: number;
+  issuesFound: number;
+  corruptedTables: number;
+  issueDetails: Array<{
+    table: string;
+    issue: string;
+  }> | null;
+  checkedAt: string;
+  metadata: Record<string, unknown> | null;
+  database?: {
+    databaseName: string;
+  };
+  server?: {
+    name: string;
+  };
+  createdAt: string;
+  updatedAt: string;
+}
+
 // Database Servers
 export const getDatabaseServers = async (params?: Record<string, unknown>): Promise<PaginatedResponse<DatabaseServer>> => {
   const response = await apiClient.get('/database-servers', { params });
@@ -175,5 +200,26 @@ export const getBackupLog = async (id: string): Promise<BackupLog> => {
 
 export const getBackupStatistics = async (filters?: Record<string, unknown>) => {
   const response = await apiClient.get('/backup-logs/statistics', { params: filters });
+  return response.data;
+};
+
+// Health Logs
+export const getHealthLogs = async (params?: Record<string, unknown>): Promise<PaginatedResponse<HealthLog>> => {
+  const response = await apiClient.get('/health-logs', { params });
+  return response.data;
+};
+
+export const getHealthLog = async (id: string): Promise<HealthLog> => {
+  const response = await apiClient.get(`/health-logs/${id}`);
+  return response.data;
+};
+
+export const getHealthStatistics = async (filters?: Record<string, unknown>) => {
+  const response = await apiClient.get('/health-logs/statistics', { params: filters });
+  return response.data;
+};
+
+export const getDatabasesWithIssues = async (): Promise<Database[]> => {
+  const response = await apiClient.get('/databases/with-issues');
   return response.data;
 };
