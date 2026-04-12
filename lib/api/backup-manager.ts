@@ -17,12 +17,18 @@ export interface Database {
   id: string;
   serverId: string;
   databaseName: string;
-  status: string;
-  healthStatus: string;
+  status: 'active' | 'inactive';
+  healthStatus: 'healthy' | 'warning' | 'critical' | 'unknown';
+  priority: 'low' | 'normal' | 'high' | 'critical';
   lastBackupAt: string | null;
   lastHealthCheckAt: string | null;
-  sizeBytes: string | null;
+  sizeBytes: number | null;
   tableCount: number | null;
+  tags: string[];
+  monitoringEnabled: boolean;
+  server?: {
+    name: string;
+  };
   createdAt: string;
   updatedAt: string;
 }
@@ -82,6 +88,11 @@ export const getDatabaseStatistics = async (serverId?: string) => {
   const response = await apiClient.get('/databases/statistics', {
     params: { serverId },
   });
+  return response.data;
+};
+
+export const updateDatabasesBulk = async (ids: string[], data: Partial<Database>) => {
+  const response = await apiClient.patch('/databases/bulk-update', { ids, ...data });
   return response.data;
 };
 
