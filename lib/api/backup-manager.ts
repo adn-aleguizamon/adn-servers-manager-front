@@ -1,0 +1,73 @@
+import { apiClient } from '../api-client';
+
+export interface DatabaseServer {
+  id: string;
+  name: string;
+  engine: string;
+  host: string;
+  port: number;
+  status: string;
+  monitoringEnabled: boolean;
+  backupEnabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Database {
+  id: string;
+  serverId: string;
+  databaseName: string;
+  status: string;
+  healthStatus: string;
+  lastBackupAt: string | null;
+  lastHealthCheckAt: string | null;
+  sizeBytes: string | null;
+  tableCount: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
+// Database Servers
+export const getDatabaseServers = async (params?: Record<string, unknown>): Promise<PaginatedResponse<DatabaseServer>> => {
+  const response = await apiClient.get('/database-servers', { params });
+  return response.data;
+};
+
+export const getDatabaseServer = async (id: string): Promise<DatabaseServer> => {
+  const response = await apiClient.get(`/database-servers/${id}`);
+  return response.data;
+};
+
+// Databases
+export const getDatabases = async (params?: Record<string, unknown>): Promise<PaginatedResponse<Database>> => {
+  const response = await apiClient.get('/databases', { params });
+  return response.data;
+};
+
+export const getDatabase = async (id: string): Promise<Database> => {
+  const response = await apiClient.get(`/databases/${id}`);
+  return response.data;
+};
+
+export const getDatabaseStatistics = async (serverId?: string) => {
+  const response = await apiClient.get('/databases/statistics', {
+    params: { serverId },
+  });
+  return response.data;
+};
+
+// Sync
+export const syncDatabases = async () => {
+  const response = await apiClient.post('/database-sync/sync');
+  return response.data;
+};

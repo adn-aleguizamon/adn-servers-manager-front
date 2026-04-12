@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Camera, Server, Database, Container } from "lucide-react";
+import {
+  Camera,
+  Server,
+  Database,
+  Container,
+  HardDrive,
+  Activity,
+  FileCheck,
+  AlertTriangle,
+  BarChart3,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSidebar } from "@/hooks/use-sidebar";
 import {
@@ -34,6 +44,46 @@ const menuSections = [
         label: "Desplegar en Lote",
         href: "/container-creation",
         icon: Container,
+      },
+    ],
+  },
+  {
+    title: "BACKUP MANAGER",
+    items: [
+      {
+        label: "Dashboard",
+        href: "/backup-manager",
+        icon: BarChart3,
+      },
+      {
+        label: "Servidores de BD",
+        href: "/backup-manager/database-servers",
+        icon: HardDrive,
+      },
+      {
+        label: "Bases de Datos",
+        href: "/backup-manager/databases",
+        icon: Database,
+      },
+      {
+        label: "Inventario Diario",
+        href: "/backup-manager/inventory",
+        icon: FileCheck,
+      },
+      {
+        label: "Logs de Backup",
+        href: "/backup-manager/backup-logs",
+        icon: Activity,
+      },
+      {
+        label: "Logs de Salud",
+        href: "/backup-manager/health-logs",
+        icon: Activity,
+      },
+      {
+        label: "Alertas",
+        href: "/backup-manager/alerts",
+        icon: AlertTriangle,
       },
     ],
   },
