@@ -16,7 +16,7 @@ interface HealthFiltersProps {
 
 export function HealthFilters({ filters, onFiltersChange }: HealthFiltersProps) {
   const handleFilterChange = (key: string, value: string) => {
-    onFiltersChange({ ...filters, [key]: value });
+    onFiltersChange({ ...filters, [key]: value === '__all__' ? '' : value });
   };
 
   const clearFilters = () => {
@@ -43,7 +43,7 @@ export function HealthFilters({ filters, onFiltersChange }: HealthFiltersProps) 
           <SelectValue placeholder="Todos los estados" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Todos los estados</SelectItem>
+          <SelectItem value="__all__">Todos los estados</SelectItem>
           <SelectItem value="healthy">Saludable</SelectItem>
           <SelectItem value="warning">Advertencia</SelectItem>
           <SelectItem value="critical">Crítico</SelectItem>
@@ -59,7 +59,7 @@ export function HealthFilters({ filters, onFiltersChange }: HealthFiltersProps) 
           <SelectValue placeholder="Todos los orígenes" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Todos los orígenes</SelectItem>
+          <SelectItem value="__all__">Todos los orígenes</SelectItem>
           <SelectItem value="container">Contenedor</SelectItem>
           <SelectItem value="external">Externo</SelectItem>
         </SelectContent>

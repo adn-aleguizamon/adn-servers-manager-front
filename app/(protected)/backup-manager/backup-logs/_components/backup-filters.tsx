@@ -16,7 +16,7 @@ interface BackupFiltersProps {
 
 export function BackupFilters({ filters, onFiltersChange }: BackupFiltersProps) {
   const handleFilterChange = (key: string, value: string) => {
-    onFiltersChange({ ...filters, [key]: value });
+    onFiltersChange({ ...filters, [key]: value === '__all__' ? '' : value });
   };
 
   const clearFilters = () => {
@@ -43,7 +43,7 @@ export function BackupFilters({ filters, onFiltersChange }: BackupFiltersProps) 
           <SelectValue placeholder="Todos los estados" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Todos los estados</SelectItem>
+          <SelectItem value="__all__">Todos los estados</SelectItem>
           <SelectItem value="success">Exitoso</SelectItem>
           <SelectItem value="failed">Fallido</SelectItem>
           <SelectItem value="in_progress">En progreso</SelectItem>
@@ -58,7 +58,7 @@ export function BackupFilters({ filters, onFiltersChange }: BackupFiltersProps) 
           <SelectValue placeholder="Todos los tipos" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Todos los tipos</SelectItem>
+          <SelectItem value="__all__">Todos los tipos</SelectItem>
           <SelectItem value="full">Completo</SelectItem>
           <SelectItem value="incremental">Incremental</SelectItem>
         </SelectContent>
@@ -72,7 +72,7 @@ export function BackupFilters({ filters, onFiltersChange }: BackupFiltersProps) 
           <SelectValue placeholder="Todos los orígenes" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Todos los orígenes</SelectItem>
+          <SelectItem value="__all__">Todos los orígenes</SelectItem>
           <SelectItem value="container">Contenedor</SelectItem>
           <SelectItem value="external">Externo</SelectItem>
         </SelectContent>

@@ -16,7 +16,7 @@ interface DatabaseFiltersProps {
 
 export function DatabaseFilters({ filters, onFiltersChange }: DatabaseFiltersProps) {
   const handleFilterChange = (key: string, value: string) => {
-    onFiltersChange({ ...filters, [key]: value });
+    onFiltersChange({ ...filters, [key]: value === '__all__' ? '' : value });
   };
 
   const clearFilters = () => {
@@ -43,7 +43,7 @@ export function DatabaseFilters({ filters, onFiltersChange }: DatabaseFiltersPro
           <SelectValue placeholder="Todos los estados" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Todos los estados</SelectItem>
+          <SelectItem value="__all__">Todos los estados</SelectItem>
           <SelectItem value="active">Activo</SelectItem>
           <SelectItem value="inactive">Inactivo</SelectItem>
         </SelectContent>
@@ -57,7 +57,7 @@ export function DatabaseFilters({ filters, onFiltersChange }: DatabaseFiltersPro
           <SelectValue placeholder="Todas las saludes" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Todas las saludes</SelectItem>
+          <SelectItem value="__all__">Todas las saludes</SelectItem>
           <SelectItem value="healthy">Saludable</SelectItem>
           <SelectItem value="warning">Advertencia</SelectItem>
           <SelectItem value="critical">Crítico</SelectItem>
@@ -73,7 +73,7 @@ export function DatabaseFilters({ filters, onFiltersChange }: DatabaseFiltersPro
           <SelectValue placeholder="Todas las prioridades" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Todas las prioridades</SelectItem>
+          <SelectItem value="__all__">Todas las prioridades</SelectItem>
           <SelectItem value="low">Baja</SelectItem>
           <SelectItem value="normal">Normal</SelectItem>
           <SelectItem value="high">Alta</SelectItem>

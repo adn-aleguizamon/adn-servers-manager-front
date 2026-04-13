@@ -37,16 +37,16 @@ export function BulkUpdateDialog({
   const queryClient = useQueryClient();
   const { register, handleSubmit, watch, setValue } = useForm({
     defaultValues: {
-      priority: '',
-      monitoringEnabled: '',
+      priority: '__no_change__',
+      monitoringEnabled: '__no_change__',
     },
   });
 
   const mutation = useMutation({
     mutationFn: async (data: { priority?: string; monitoringEnabled?: string }) => {
       const updateData: Record<string, unknown> = {};
-      if (data.priority) updateData.priority = data.priority;
-      if (data.monitoringEnabled)
+      if (data.priority && data.priority !== '__no_change__') updateData.priority = data.priority;
+      if (data.monitoringEnabled && data.monitoringEnabled !== '__no_change__')
         updateData.monitoringEnabled = data.monitoringEnabled === 'true';
 
       return updateDatabasesBulk(selectedIds, updateData);
@@ -86,7 +86,7 @@ export function BulkUpdateDialog({
                 <SelectValue placeholder="Sin cambios" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Sin cambios</SelectItem>
+                <SelectItem value="__no_change__">Sin cambios</SelectItem>
                 <SelectItem value="low">Baja</SelectItem>
                 <SelectItem value="normal">Normal</SelectItem>
                 <SelectItem value="high">Alta</SelectItem>
@@ -105,7 +105,7 @@ export function BulkUpdateDialog({
                 <SelectValue placeholder="Sin cambios" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Sin cambios</SelectItem>
+                <SelectItem value="__no_change__">Sin cambios</SelectItem>
                 <SelectItem value="true">Habilitado</SelectItem>
                 <SelectItem value="false">Deshabilitado</SelectItem>
               </SelectContent>

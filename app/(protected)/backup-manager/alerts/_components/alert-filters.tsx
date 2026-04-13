@@ -15,7 +15,7 @@ interface AlertFiltersProps {
 
 export function AlertFilters({ filters, onFiltersChange }: AlertFiltersProps) {
   const handleFilterChange = (key: string, value: string) => {
-    onFiltersChange({ ...filters, [key]: value });
+    onFiltersChange({ ...filters, [key]: value === '__all__' ? '' : value });
   };
 
   const clearFilters = () => {
@@ -32,7 +32,7 @@ export function AlertFilters({ filters, onFiltersChange }: AlertFiltersProps) {
           <SelectValue placeholder="Todos los tipos" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Todos los tipos</SelectItem>
+          <SelectItem value="__all__">Todos los tipos</SelectItem>
           <SelectItem value="backup_missing">Backup Faltante</SelectItem>
           <SelectItem value="backup_failed">Backup Fallido</SelectItem>
           <SelectItem value="health_critical">Salud Crítica</SelectItem>
@@ -50,7 +50,7 @@ export function AlertFilters({ filters, onFiltersChange }: AlertFiltersProps) {
           <SelectValue placeholder="Todas las severidades" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Todas las severidades</SelectItem>
+          <SelectItem value="__all__">Todas las severidades</SelectItem>
           <SelectItem value="critical">Crítica</SelectItem>
           <SelectItem value="high">Alta</SelectItem>
           <SelectItem value="medium">Media</SelectItem>
@@ -66,7 +66,7 @@ export function AlertFilters({ filters, onFiltersChange }: AlertFiltersProps) {
           <SelectValue placeholder="Todos los estados" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="">Todos los estados</SelectItem>
+          <SelectItem value="__all__">Todos los estados</SelectItem>
           <SelectItem value="active">Activas</SelectItem>
           <SelectItem value="acknowledged">Reconocidas</SelectItem>
           <SelectItem value="resolved">Resueltas</SelectItem>
