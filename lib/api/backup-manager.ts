@@ -184,8 +184,9 @@ export const updateDatabasesBulk = async (ids: string[], data: Partial<Database>
 };
 
 // Sync
-export const syncDatabases = async () => {
-  const response = await apiClient.post('/database-sync/sync');
+export const syncDatabases = async (syncId?: string) => {
+  const url = syncId ? `/database-sync/sync?syncId=${syncId}` : '/database-sync/sync';
+  const response = await apiClient.post(url);
   return response.data;
 };
 

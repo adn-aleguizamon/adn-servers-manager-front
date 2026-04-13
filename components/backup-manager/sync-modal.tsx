@@ -23,6 +23,7 @@ export function SyncModal({ open, onOpenChange, syncId }: SyncModalProps) {
     status: 'running',
     totalServers: 0,
     processedServers: 0,
+    totalDatabases: 0,
     createdDatabases: 0,
     updatedDatabases: 0,
     deactivatedDatabases: 0,
@@ -33,13 +34,13 @@ export function SyncModal({ open, onOpenChange, syncId }: SyncModalProps) {
 
   useEffect(() => {
     if (data) {
+      console.log('[SyncModal] Data received:', data);
       setProgress(data);
       
-      if (data.status === 'completed' || data.status === 'failed') {
+      if (data.status === 'completed' && data.errors.length === 0) {
+        // Solo cerrar automáticamente si se completó sin errores
         setTimeout(() => {
-          if (data.status === 'completed') {
-            onOpenChange(false);
-          }
+          onOpenChange(false);
         }, 3000);
       }
     }
@@ -70,6 +71,8 @@ export function SyncModal({ open, onOpenChange, syncId }: SyncModalProps) {
   const progressPercentage = progress.totalServers > 0
     ? (progress.processedServers / progress.totalServers) * 100
     : 0;
+  
+  console.log('[SyncModal] Progress percentage:', progressPercentage, 'processed:', progress.processedServers, 'total:', progress.totalServers);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

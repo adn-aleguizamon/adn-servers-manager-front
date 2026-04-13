@@ -28,44 +28,52 @@ export function useSSE<T = any>(
 
   useEffect(() => {
     if (!url) {
+      console.log('[useSSE] No URL provided, skipping connection');
       return;
     }
 
+    console.log('[useSSE] Connecting to:', url);
+
     const connect = () => {
       try {
+        console.log('[useSSE] Creating EventSource for:', url);
         const eventSource = new EventSource(url);
         eventSourceRef.current = eventSource;
 
         eventSource.onopen = () => {
+          console.log('[useSSE] Connection opened');
           setIsConnected(true);
           setError(null);
           onOpen?.();
         };
 
         eventSource.onmessage = (event) => {
+          console.log('[useSSE] Message received:', event.data);
           try {
             const parsedData = JSON.parse(event.data);
             setData(parsedData);
             onMessage?.(parsedData);
           } catch (err) {
-            console.error('Error parsing SSE data:', err);
+            console.error('[useSSE] Error parsing SSE data:', err);
           }
         };
 
         eventSource.onerror = (err) => {
+          console.error('[useSSE] Connection error:', err);
           setIsConnected(false);
           setError(err);
           onError?.(err);
           eventSource.close();
 
           if (reconnect) {
+            console.log(`[useSSE] Reconnecting in ${reconnectInterval}ms...`);
             reconnectTimeoutRef.current = setTimeout(() => {
               connect();
             }, reconnectInterval);
           }
         };
       } catch (err) {
-        console.error('Error creating EventSource:', err);
+        console.error('[useSSE] Error creating EventSource:', err);
       }
     };
 
