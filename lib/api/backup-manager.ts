@@ -191,22 +191,22 @@ export const syncDatabases = async () => {
 
 // Inventory Cycles
 export const getInventoryCycles = async (params?: Record<string, unknown>): Promise<PaginatedResponse<InventoryCycle>> => {
-  const response = await apiClient.get('/inventory-cycles', { params });
+  const response = await apiClient.get('/inventory/cycles', { params });
   return response.data;
 };
 
 export const getInventoryCycle = async (id: string): Promise<InventoryCycle> => {
-  const response = await apiClient.get(`/inventory-cycles/${id}`);
+  const response = await apiClient.get(`/inventory/cycles/${id}`);
   return response.data;
 };
 
 export const getLatestInventory = async (): Promise<InventoryCycle> => {
-  const response = await apiClient.get('/inventory-cycles/latest');
+  const response = await apiClient.get('/inventory/cycles/latest');
   return response.data;
 };
 
 export const createInventoryCycle = async (data: { inventoryDate: string; triggeredBy: 'scheduled' | 'manual' }): Promise<InventoryCycle> => {
-  const response = await apiClient.post('/inventory-cycles', data);
+  const response = await apiClient.post('/inventory/cycles', data);
   return response.data;
 };
 
