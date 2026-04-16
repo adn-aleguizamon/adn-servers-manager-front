@@ -11,48 +11,23 @@ export default function CallbackPage() {
 
   useEffect(() => {
     const handleCallback = async () => {
-      const params = new URLSearchParams(window.location.search);
-      const accessToken = params.get("access_token");
-      const refreshToken = params.get("refresh_token");
-      const expiresIn = params.get("expires_in");
+      // El backend ya guardó las cookies cuando redirigió aquí
+      // Solo necesitamos limpiar la URL y cargar el usuario
+      
+      // Clean URL to remove any query params from browser history
+      window.history.replaceState({}, "", "/callback");
 
-      if (accessToken && refreshToken) {
-        try {
-          // Set tokens as cookies on the frontend domain via API route
-          const response = await fetch("/api/auth/set-tokens", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              access_token: accessToken,
-              refresh_token: refreshToken,
-              expires_in: expiresIn,
-            }),
-          });
+      try {
+        // Wait for user data to be fetched with the cookies from backend
+        await refreshUser();
 
-          if (!response.ok) {
-            console.error("Failed to set tokens");
-            router.push("/signin");
-            return;
-          }
+        // Small delay to ensure everything is ready
+        await new Promise((resolve) => setTimeout(resolve, 100));
 
-          // Clean URL to remove tokens from browser history
-          window.history.replaceState({}, "", "/callback");
-
-          // Wait for user data to be fetched with the new tokens
-          await refreshUser();
-
-          // Small delay to ensure cookies are properly set in the browser
-          await new Promise((resolve) => setTimeout(resolve, 100));
-
-          // Use window.location.href instead of router.push to force full page reload
-          // This ensures cookies are available to the middleware on the server
-          window.location.href = "/snapshots";
-        } catch (error) {
-          console.error("Error during callback:", error);
-          router.push("/signin");
-        }
-      } else {
-        // No tokens in URL, redirect to signin
+        // Redirect to snapshots
+        window.location.href = "/snapshots";
+      } catch (error) {
+        console.error("Error during callback:", error);
         router.push("/signin");
       }
     };

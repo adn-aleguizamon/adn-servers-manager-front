@@ -34,8 +34,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchUser = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/me", {
-        credentials: "include",
+      // Llamar directamente al backend API con cookies
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+      const res = await fetch(`${apiUrl}/api/auth/me`, {
+        credentials: "include", // Enviar cookies cross-domain
       });
       if (res.ok) {
         const data = await res.json();
