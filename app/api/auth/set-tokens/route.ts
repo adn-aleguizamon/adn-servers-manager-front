@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     response.cookies.set("access_token", access_token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       path: "/",
       maxAge: expires_in ? parseInt(expires_in, 10) : 3600,
     });
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     response.cookies.set("refresh_token", refresh_token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       path: "/",
       maxAge: 30 * 24 * 60 * 60, // 30 days
     });

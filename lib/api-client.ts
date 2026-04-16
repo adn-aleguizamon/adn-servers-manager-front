@@ -7,30 +7,17 @@ export const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true, // Enviar cookies automáticamente
 });
-
-// Request interceptor para agregar token si existe
-apiClient.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
 
 // Response interceptor para manejar errores
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Redirigir a login si no está autenticado
+      // Redirigir a signin si no está autenticado
       if (typeof window !== 'undefined') {
-        window.location.href = '/login';
+        window.location.href = '/signin';
       }
     }
     return Promise.reject(error);
