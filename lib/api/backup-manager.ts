@@ -8,7 +8,12 @@ export interface DatabaseServer {
   port: number;
   status: string;
   monitoringEnabled: boolean;
+  monitoringMethod?: 'active' | 'passive';
   backupEnabled: boolean;
+  apiKey?: string;
+  totalDatabases?: number;
+  lastBackupAt?: string | null;
+  lastHealthCheckAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }

@@ -19,10 +19,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { MoreHorizontal, TestTube, Pencil, Trash, Loader2 } from 'lucide-react';
+import { MoreHorizontal, TestTube, Pencil, Trash, Loader2, Info } from 'lucide-react';
 import { ServerFormDialog } from './server-form-dialog';
 import { TestConnectionDialog } from './test-connection-dialog';
 import { DeleteConfirmDialog } from './delete-confirm-dialog';
+import { ServerDetailsDialog } from './server-details-dialog';
 
 interface ServersTableProps {
   data: DatabaseServer[];
@@ -44,6 +45,7 @@ export function ServersTable({
   onPageChange,
 }: ServersTableProps) {
   const [editServer, setEditServer] = useState<DatabaseServer | null>(null);
+  const [detailsServer, setDetailsServer] = useState<DatabaseServer | null>(null);
   const [testServerId, setTestServerId] = useState<string | null>(null);
   const [deleteServerId, setDeleteServerId] = useState<string | null>(null);
 
@@ -112,6 +114,11 @@ export function ServersTable({
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => setDetailsServer(server)}>
+                          <Info className="mr-2 h-4 w-4" />
+                          Ver Detalles
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={() => setTestServerId(server.id)}>
                           <TestTube className="mr-2 h-4 w-4" />
                           Test Conexión
@@ -189,6 +196,12 @@ export function ServersTable({
           onSuccess={() => setDeleteServerId(null)}
         />
       )}
+
+      <ServerDetailsDialog
+        server={detailsServer}
+        open={!!detailsServer}
+        onOpenChange={(open) => !open && setDetailsServer(null)}
+      />
     </div>
   );
 }
