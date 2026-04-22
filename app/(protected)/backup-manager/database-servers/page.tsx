@@ -5,23 +5,37 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getDatabaseServers } from '@/lib/api/backup-manager';
 import { ServersTable } from './_components/servers-table';
 import { ServerFormDialog } from './_components/server-form-dialog';
+import { TableFilters } from './_components/table-filters';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 
 export default function DatabaseServersPage() {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
   const [filters, setFilters] = useState({});
+  const [sortBy, setSortBy] = useState('createdAt');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
-    queryKey: ['database-servers', page, filters],
-    queryFn: () => getDatabaseServers({ page, limit: 10, ...filters }),
+    queryKey: ['database-servers', page, pageSize, filters, sortBy, sortOrder],
+    queryFn: () => getDatabaseServers({ page, limit: pageSize, sortBy, sortOrder, ...filters }),
   });
 
   const handleSuccess = () => {
     setIsCreateOpen(false);
     queryClient.invalidateQueries({ queryKey: ['database-servers'] });
+  };
+
+  const handlePageSizeChange = (size: number) => {
+    setPageSize(size);
+    setPage(1);
+  };
+
+  const handleSortChange = (field: string, order: 'asc' | 'desc') => {
+    setSortBy(field);
+    setSortOrder(order);
   };
 
   return (
@@ -39,11 +53,15 @@ export default function DatabaseServersPage() {
         </Button>
       </div>
 
+      <TableFilters onFiltersChange={setFilters} />
+
       <ServersTable
         data={data?.data || []}
         isLoading={isLoading}
         pagination={data?.meta}
         onPageChange={setPage}
+        onPageSizeChange={handlePageSizeChange}
+        onSortChange={handleSortChange}
         onFiltersChange={setFilters}
       />
 

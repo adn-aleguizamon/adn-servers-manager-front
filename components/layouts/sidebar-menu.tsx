@@ -113,7 +113,7 @@ export function SidebarMenu() {
             </h3>
           )}
           {section.items.map((item) => {
-            const isActive = pathname.startsWith(item.href);
+            const isActive = pathname === item.href || (item.href !== '/backup-manager' && pathname.startsWith(item.href));
             const Icon = item.icon;
 
             const linkContent = (

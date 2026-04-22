@@ -14,6 +14,10 @@ export interface DatabaseServer {
   totalDatabases?: number;
   lastBackupAt?: string | null;
   lastHealthCheckAt?: string | null;
+  server?: {
+    id: string;
+    name: string;
+  } | null;
   createdAt: string;
   updatedAt: string;
 }
