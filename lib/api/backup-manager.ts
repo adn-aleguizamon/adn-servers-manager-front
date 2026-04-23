@@ -82,17 +82,27 @@ export interface BackupLog {
   backupType: 'full' | 'incremental';
   status: 'success' | 'failed' | 'in_progress';
   source: 'container' | 'external';
-  sizeBytes: number | null;
+  backupSize: number | null;
+  duration: number | null;
   backupPath: string | null;
   startedAt: string;
   completedAt: string | null;
   errorMessage: string | null;
   metadata: Record<string, unknown> | null;
   database?: {
+    id: string;
     databaseName: string;
-  };
-  server?: {
-    name: string;
+    server: {
+      id: string;
+      name: string;
+      engine: string;
+      containerId: string | null;
+      server: {
+        id: string;
+        name: string;
+        ipAddress: string;
+      } | null;
+    };
   };
   createdAt: string;
   updatedAt: string;

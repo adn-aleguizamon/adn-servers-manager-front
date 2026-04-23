@@ -45,9 +45,16 @@ export function BackupLogDetailsDialog({ log, open, onOpenChange }: BackupLogDet
 
             <div>
               <label className="text-sm font-medium text-muted-foreground">
-                Servidor
+                Servidor BD
               </label>
-              <p className="text-sm font-medium">{log.server?.name || 'N/A'}</p>
+              <p className="text-sm font-medium">{log.database?.server?.name || 'N/A'}</p>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium text-muted-foreground">
+                Servidor Físico
+              </label>
+              <p className="text-sm font-medium">{log.database?.server?.server?.name || 'N/A'}</p>
             </div>
 
             <div>
@@ -76,14 +83,14 @@ export function BackupLogDetailsDialog({ log, open, onOpenChange }: BackupLogDet
               <label className="text-sm font-medium text-muted-foreground">
                 Tamaño
               </label>
-              <p className="text-sm">{log.sizeBytes ? formatBytes(log.sizeBytes) : 'N/A'}</p>
+              <p className="text-sm">{log.backupSize ? formatBytes(log.backupSize) : 'N/A'}</p>
             </div>
 
             <div>
               <label className="text-sm font-medium text-muted-foreground">
                 Duración
               </label>
-              <p className="text-sm">{duration ? formatDuration(duration) : 'N/A'}</p>
+              <p className="text-sm">{log.duration ? formatDuration(log.duration * 1000) : 'N/A'}</p>
             </div>
 
             <div>

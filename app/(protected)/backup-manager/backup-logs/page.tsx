@@ -14,17 +14,23 @@ import { toast } from 'sonner';
 
 export default function BackupLogsPage() {
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
   const [filters, setFilters] = useState<Record<string, string>>({});
 
   const { data, isLoading } = useQuery({
-    queryKey: ['backup-logs', page, filters],
-    queryFn: () => getBackupLogs({ page, limit: 20, ...filters }),
+    queryKey: ['backup-logs', page, limit, filters],
+    queryFn: () => getBackupLogs({ page, limit, ...filters }),
   });
 
   const { data: stats } = useQuery({
     queryKey: ['backup-statistics', filters],
     queryFn: () => getBackupStatistics(filters),
   });
+
+  const handleLimitChange = (newLimit: number) => {
+    setLimit(newLimit);
+    setPage(1);
+  };
 
   const handleExportCSV = async () => {
     try {
@@ -67,6 +73,7 @@ export default function BackupLogsPage() {
         isLoading={isLoading}
         pagination={data?.meta}
         onPageChange={setPage}
+        onLimitChange={handleLimitChange}
       />
     </div>
   );
