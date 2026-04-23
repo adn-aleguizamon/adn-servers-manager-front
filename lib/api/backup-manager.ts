@@ -36,7 +36,14 @@ export interface Database {
   tags: string[];
   monitoringEnabled: boolean;
   server?: {
+    id: string;
     name: string;
+    containerId?: string | null;
+    server?: {
+      id: string;
+      name: string;
+      ipAddress: string;
+    } | null;
   };
   createdAt: string;
   updatedAt: string;
@@ -320,5 +327,19 @@ export const getCriticalDatabases = async (): Promise<Database[]> => {
 
 export const getRecentActivity = async (params?: { limit?: number }): Promise<RecentActivity[]> => {
   const response = await apiClient.get('/dashboard/recent-activity', { params });
+  return response.data;
+};
+
+// Physical Servers
+export interface PhysicalServer {
+  id: string;
+  name: string;
+  ipAddress: string;
+  type: string;
+  status: string;
+}
+
+export const getPhysicalServers = async (): Promise<PhysicalServer[]> => {
+  const response = await apiClient.get('/servers');
   return response.data;
 };

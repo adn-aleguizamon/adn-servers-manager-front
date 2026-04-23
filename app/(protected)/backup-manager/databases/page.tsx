@@ -11,14 +11,20 @@ import { Button } from '@/components/ui/button';
 
 export default function DatabasesPage() {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isBulkUpdateOpen, setIsBulkUpdateOpen] = useState(false);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['databases', page, filters],
-    queryFn: () => getDatabases({ page, limit: 20, ...filters }),
+    queryKey: ['databases', page, pageSize, filters],
+    queryFn: () => getDatabases({ page, limit: pageSize, ...filters }),
   });
+
+  const handlePageSizeChange = (newSize: number) => {
+    setPageSize(newSize);
+    setPage(1);
+  };
 
   const { data: stats } = useQuery({
     queryKey: ['database-statistics', filters.serverId],
@@ -50,6 +56,7 @@ export default function DatabasesPage() {
         isLoading={isLoading}
         pagination={data?.meta}
         onPageChange={setPage}
+        onPageSizeChange={handlePageSizeChange}
         selectedIds={selectedIds}
         onSelectionChange={setSelectedIds}
       />

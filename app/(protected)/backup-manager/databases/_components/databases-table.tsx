@@ -22,7 +22,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Eye, MoreHorizontal, Pencil, Loader2 } from 'lucide-react';
+import { Eye, MoreHorizontal, Pencil, Loader2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { DatabaseDetailsDialog } from './database-details-dialog';
 
 interface DatabasesTableProps {
@@ -35,6 +42,7 @@ interface DatabasesTableProps {
     totalPages: number;
   };
   onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
   selectedIds: string[];
   onSelectionChange: (ids: string[]) => void;
 }
@@ -44,6 +52,7 @@ export function DatabasesTable({
   isLoading,
   pagination,
   onPageChange,
+  onPageSizeChange,
   selectedIds,
   onSelectionChange,
 }: DatabasesTableProps) {
@@ -111,6 +120,7 @@ export function DatabasesTable({
               </TableHead>
               <TableHead>Nombre</TableHead>
               <TableHead>Servidor</TableHead>
+              <TableHead>Servidor Físico</TableHead>
               <TableHead>Estado</TableHead>
               <TableHead>Salud</TableHead>
               <TableHead>Prioridad</TableHead>
@@ -124,13 +134,13 @@ export function DatabasesTable({
           <TableBody>
             {data.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={11} className="text-center text-muted-foreground">
+                <TableCell colSpan={12} className="text-center text-muted-foreground">
                   No hay bases de datos registradas
                 </TableCell>
               </TableRow>
             ) : (
-              data.map((database) => (
-                <TableRow key={database.id}>
+              data.map((database, index) => (
+                <TableRow key={database.id} className={index % 2 === 0 ? 'bg-background' : 'bg-muted/30'}>
                   <TableCell>
                     <Checkbox
                       checked={selectedIds.includes(database.id)}
@@ -142,6 +152,9 @@ export function DatabasesTable({
                   <TableCell className="font-medium">{database.databaseName}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {database.server?.name || 'N/A'}
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {database.server?.server?.name || 'N/A'}
                   </TableCell>
                   <TableCell>
                     <DatabaseStatusBadge status={database.status} />
@@ -199,27 +212,87 @@ export function DatabasesTable({
         </Table>
       </div>
 
-      {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
-            Mostrando {data.length} de {pagination.total} bases de datos
-          </p>
-          <div className="flex gap-2">
+      {pagination && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <p className="text-sm text-muted-foreground">
+              Mostrando {((pagination.page - 1) * pagination.limit) + 1} a {Math.min(pagination.page * pagination.limit, pagination.total)} de {pagination.total} bases de datos
+            </p>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">Filas por página:</span>
+              <Select
+                value={pagination.limit.toString()}
+                onValueChange={(value) => onPageSizeChange(Number(value))}
+              >
+                <SelectTrigger className="w-[80px] h-8">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="20">20</SelectItem>
+                  <SelectItem value="50">50</SelectItem>
+                  <SelectItem value="100">100</SelectItem>
+                  <SelectItem value="500">500</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onPageChange(1)}
+              disabled={pagination.page === 1}
+            >
+              <ChevronsLeft className="h-4 w-4" />
+            </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={() => onPageChange(pagination.page - 1)}
               disabled={pagination.page === 1}
             >
-              Anterior
+              <ChevronLeft className="h-4 w-4" />
             </Button>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
+                let pageNum;
+                if (pagination.totalPages <= 5) {
+                  pageNum = i + 1;
+                } else if (pagination.page <= 3) {
+                  pageNum = i + 1;
+                } else if (pagination.page >= pagination.totalPages - 2) {
+                  pageNum = pagination.totalPages - 4 + i;
+                } else {
+                  pageNum = pagination.page - 2 + i;
+                }
+                return (
+                  <Button
+                    key={pageNum}
+                    variant={pagination.page === pageNum ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => onPageChange(pageNum)}
+                    className="w-8 h-8 p-0"
+                  >
+                    {pageNum}
+                  </Button>
+                );
+              })}
+            </div>
             <Button
               variant="outline"
               size="sm"
               onClick={() => onPageChange(pagination.page + 1)}
               disabled={pagination.page >= pagination.totalPages}
             >
-              Siguiente
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onPageChange(pagination.totalPages)}
+              disabled={pagination.page >= pagination.totalPages}
+            >
+              <ChevronsRight className="h-4 w-4" />
             </Button>
           </div>
         </div>
