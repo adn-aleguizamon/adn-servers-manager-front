@@ -13,7 +13,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Eye, Loader2 } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Eye, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { HealthLogDetailsDialog } from './health-log-details-dialog';
 
 interface HealthLogsTableProps {
@@ -26,6 +33,10 @@ interface HealthLogsTableProps {
     totalPages: number;
   };
   onPageChange: (page: number) => void;
+  onLimitChange?: (limit: number) => void;
+  orderBy?: string;
+  orderDirection?: 'asc' | 'desc';
+  onSort?: (column: string, direction: 'asc' | 'desc') => void;
 }
 
 export function HealthLogsTable({
@@ -33,6 +44,7 @@ export function HealthLogsTable({
   isLoading,
   pagination,
   onPageChange,
+  onLimitChange,
 }: HealthLogsTableProps) {
   const [selectedLog, setSelectedLog] = useState<HealthLog | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -60,8 +72,10 @@ export function HealthLogsTable({
       <div className="rounded-md border">
         <Table>
           <TableHeader>
-            <TableRow>
+            <TableRow className="bg-muted/50">
               <TableHead>Base de Datos</TableHead>
+              <TableHead>Servidor BD</TableHead>
+              <TableHead>Servidor Físico</TableHead>
               <TableHead>Estado</TableHead>
               <TableHead>Problemas</TableHead>
               <TableHead>Tablas</TableHead>
@@ -74,20 +88,21 @@ export function HealthLogsTable({
           <TableBody>
             {data.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center text-muted-foreground">
+                <TableCell colSpan={10} className="text-center text-muted-foreground">
                   No hay logs de salud registrados
                 </TableCell>
               </TableRow>
             ) : (
-              data.map((log) => (
-                <TableRow key={log.id}>
-                  <TableCell>
-                    <div>
-                      <div className="font-medium">{log.database?.databaseName || 'N/A'}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {log.server?.name || 'N/A'}
-                      </div>
-                    </div>
+              data.map((log, index) => (
+                <TableRow key={log.id} className={index % 2 === 0 ? 'bg-white' : 'bg-muted/30'}>
+                  <TableCell className="font-medium">
+                    {log.database?.databaseName || 'N/A'}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {log.database?.server?.name || 'N/A'}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {log.database?.server?.server?.name || 'N/A'}
                   </TableCell>
                   <TableCell>
                     <HealthStatusBadge status={log.status} />
@@ -138,27 +153,86 @@ export function HealthLogsTable({
         </Table>
       </div>
 
-      {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
+      {pagination && (
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">Filas por página:</span>
+            <Select value={pagination.limit.toString()} onValueChange={(value) => onLimitChange?.(parseInt(value))}>
+              <SelectTrigger className="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+                <SelectItem value="500">500</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
           <p className="text-sm text-muted-foreground">
             Mostrando {data.length} de {pagination.total} logs
           </p>
-          <div className="flex gap-2">
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onPageChange(1)}
+              disabled={pagination.page === 1}
+            >
+              Primera
+            </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={() => onPageChange(pagination.page - 1)}
               disabled={pagination.page === 1}
             >
-              Anterior
+              <ChevronLeft className="h-4 w-4" />
             </Button>
+
+            <div className="flex items-center gap-1">
+              {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
+                let pageNum: number;
+                if (pagination.totalPages <= 5) {
+                  pageNum = i + 1;
+                } else if (pagination.page <= 3) {
+                  pageNum = i + 1;
+                } else if (pagination.page >= pagination.totalPages - 2) {
+                  pageNum = pagination.totalPages - 4 + i;
+                } else {
+                  pageNum = pagination.page - 2 + i;
+                }
+                return (
+                  <Button
+                    key={pageNum}
+                    variant={pagination.page === pageNum ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => onPageChange(pageNum)}
+                    className="w-8 h-8 p-0"
+                  >
+                    {pageNum}
+                  </Button>
+                );
+              })}
+            </div>
+
             <Button
               variant="outline"
               size="sm"
               onClick={() => onPageChange(pagination.page + 1)}
               disabled={pagination.page >= pagination.totalPages}
             >
-              Siguiente
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onPageChange(pagination.totalPages)}
+              disabled={pagination.page >= pagination.totalPages}
+            >
+              Última
             </Button>
           </div>
         </div>

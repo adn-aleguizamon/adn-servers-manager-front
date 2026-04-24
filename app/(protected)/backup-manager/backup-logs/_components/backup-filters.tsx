@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -22,17 +23,12 @@ interface BackupFiltersProps {
 }
 
 export function BackupFilters({ filters, onFiltersChange }: BackupFiltersProps) {
+  const [serverNameInput, setServerNameInput] = useState(filters.serverName || '');
+
   const { data: physicalServers = [] } = useQuery({
     queryKey: ['physical-servers'],
     queryFn: getPhysicalServers,
   });
-
-  const { data: databaseServersData } = useQuery({
-    queryKey: ['database-servers-all'],
-    queryFn: () => getDatabaseServers({ limit: 1000 }),
-  });
-
-  const databaseServers = databaseServersData?.data || [];
 
   const handleFilterChange = (key: string, value: string) => {
     onFiltersChange({ ...filters, [key]: value === '__all__' ? '' : value });
@@ -40,24 +36,30 @@ export function BackupFilters({ filters, onFiltersChange }: BackupFiltersProps) 
 
   const clearFilters = () => {
     onFiltersChange({});
+    setServerNameInput('');
   };
 
   const selectedPhysicalServer = physicalServers.find(
     (server) => server.id === filters.physicalServerId
   );
 
-  const selectedDatabaseServer = databaseServers.find(
-    (server) => server.id === filters.serverId
-  );
+  // Debounce para búsqueda de servidor BD
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      handleFilterChange('serverName', serverNameInput);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [serverNameInput]);
 
   return (
     <div className="flex flex-wrap gap-4 p-4 bg-muted/50 rounded-lg">
       <div className="flex-1 min-w-[200px] relative">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Buscar servidor..."
-          value={filters.serverName || ''}
-          onChange={(e) => handleFilterChange('serverName', e.target.value)}
+          placeholder="Buscar servidor BD..."
+          value={serverNameInput}
+          onChange={(e) => setServerNameInput(e.target.value)}
           className="pl-10"
         />
       </div>
@@ -98,52 +100,6 @@ export function BackupFilters({ filters, onFiltersChange }: BackupFiltersProps) 
                     className={cn(
                       'mr-2 h-4 w-4',
                       filters.physicalServerId === server.id ? 'opacity-100' : 'opacity-0'
-                    )}
-                  />
-                  {server.name}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </Command>
-        </PopoverContent>
-      </Popover>
-
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            role="combobox"
-            className="w-[220px] justify-between"
-          >
-            {selectedDatabaseServer ? selectedDatabaseServer.name : 'Servidor BD'}
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-[220px] p-0">
-          <Command>
-            <CommandInput placeholder="Buscar servidor..." />
-            <CommandEmpty>No se encontraron servidores.</CommandEmpty>
-            <CommandGroup>
-              <CommandItem
-                onSelect={() => handleFilterChange('serverId', '')}
-              >
-                <Check
-                  className={cn(
-                    'mr-2 h-4 w-4',
-                    !filters.serverId ? 'opacity-100' : 'opacity-0'
-                  )}
-                />
-                Todos los servidores
-              </CommandItem>
-              {databaseServers.map((server) => (
-                <CommandItem
-                  key={server.id}
-                  onSelect={() => handleFilterChange('serverId', server.id)}
-                >
-                  <Check
-                    className={cn(
-                      'mr-2 h-4 w-4',
-                      filters.serverId === server.id ? 'opacity-100' : 'opacity-0'
                     )}
                   />
                   {server.name}

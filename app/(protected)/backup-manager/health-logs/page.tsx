@@ -11,11 +11,14 @@ import { HealthChart } from './_components/health-chart';
 
 export default function HealthLogsPage() {
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
   const [filters, setFilters] = useState<Record<string, string>>({});
+  const [orderBy, setOrderBy] = useState('checkedAt');
+  const [orderDirection, setOrderDirection] = useState<'asc' | 'desc'>('desc');
 
   const { data, isLoading } = useQuery({
-    queryKey: ['health-logs', page, filters],
-    queryFn: () => getHealthLogs({ page, limit: 20, ...filters }),
+    queryKey: ['health-logs', page, limit, filters, orderBy, orderDirection],
+    queryFn: () => getHealthLogs({ page, limit, orderBy, orderDirection, ...filters }),
   });
 
   const { data: stats } = useQuery({
@@ -54,6 +57,13 @@ export default function HealthLogsPage() {
         isLoading={isLoading}
         pagination={data?.meta}
         onPageChange={setPage}
+        onLimitChange={setLimit}
+        orderBy={orderBy}
+        orderDirection={orderDirection}
+        onSort={(column, direction) => {
+          setOrderBy(column);
+          setOrderDirection(direction);
+        }}
       />
     </div>
   );

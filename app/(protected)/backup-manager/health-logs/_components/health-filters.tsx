@@ -1,3 +1,6 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -7,7 +10,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Search, X } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { Check, ChevronsUpDown, Search, X, Server } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useQuery } from '@tanstack/react-query';
+import { getPhysicalServers, getDatabaseServers } from '@/lib/api/backup-manager';
 
 interface HealthFiltersProps {
   filters: Record<string, string>;
@@ -15,13 +23,34 @@ interface HealthFiltersProps {
 }
 
 export function HealthFilters({ filters, onFiltersChange }: HealthFiltersProps) {
+  const [serverNameInput, setServerNameInput] = useState(filters.serverName || '');
+
+  const { data: physicalServers = [] } = useQuery({
+    queryKey: ['physical-servers'],
+    queryFn: getPhysicalServers,
+  });
+
   const handleFilterChange = (key: string, value: string) => {
     onFiltersChange({ ...filters, [key]: value === '__all__' ? '' : value });
   };
 
   const clearFilters = () => {
     onFiltersChange({});
+    setServerNameInput('');
   };
+
+  const selectedPhysicalServer = physicalServers.find(
+    (server) => server.id === filters.physicalServerId
+  );
+
+  // Debounce para búsqueda de servidor BD
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      handleFilterChange('serverName', serverNameInput);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [serverNameInput]);
 
   return (
     <div className="flex flex-wrap gap-4 p-4 bg-muted/50 rounded-lg">
@@ -31,6 +60,62 @@ export function HealthFilters({ filters, onFiltersChange }: HealthFiltersProps) 
           placeholder="Buscar base de datos..."
           value={filters.search || ''}
           onChange={(e) => handleFilterChange('search', e.target.value)}
+          className="pl-10"
+        />
+      </div>
+
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            role="combobox"
+            className="w-[220px] justify-between"
+          >
+            {selectedPhysicalServer ? selectedPhysicalServer.name : 'Servidor físico'}
+            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-[220px] p-0">
+          <Command>
+            <CommandInput placeholder="Buscar servidor..." />
+            <CommandEmpty>No se encontraron servidores.</CommandEmpty>
+            <CommandGroup>
+              <CommandItem
+                onSelect={() => handleFilterChange('physicalServerId', '')}
+              >
+                <Check
+                  className={cn(
+                    'mr-2 h-4 w-4',
+                    !filters.physicalServerId ? 'opacity-100' : 'opacity-0'
+                  )}
+                />
+                Todos los servidores
+              </CommandItem>
+              {physicalServers.map((server) => (
+                <CommandItem
+                  key={server.id}
+                  onSelect={() => handleFilterChange('physicalServerId', server.id)}
+                >
+                  <Check
+                    className={cn(
+                      'mr-2 h-4 w-4',
+                      filters.physicalServerId === server.id ? 'opacity-100' : 'opacity-0'
+                    )}
+                  />
+                  {server.name}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </Command>
+        </PopoverContent>
+      </Popover>
+
+      <div className="flex-1 min-w-[220px] relative">
+        <Server className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Buscar servidor BD..."
+          value={serverNameInput}
+          onChange={(e) => setServerNameInput(e.target.value)}
           className="pl-10"
         />
       </div>

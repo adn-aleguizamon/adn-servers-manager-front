@@ -42,9 +42,16 @@ export function HealthLogDetailsDialog({ log, open, onOpenChange }: HealthLogDet
 
             <div>
               <label className="text-sm font-medium text-muted-foreground">
-                Servidor
+                Servidor BD
               </label>
-              <p className="text-sm font-medium">{log.server?.name || 'N/A'}</p>
+              <p className="text-sm font-medium">{log.database?.server?.name || 'N/A'}</p>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium text-muted-foreground">
+                Servidor Físico
+              </label>
+              <p className="text-sm font-medium">{log.database?.server?.server?.name || 'N/A'}</p>
             </div>
 
             <div>

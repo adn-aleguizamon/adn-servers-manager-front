@@ -4,16 +4,18 @@ import { CheckCircle, AlertTriangle, XCircle, Activity } from 'lucide-react';
 interface HealthStatsProps {
   stats: {
     total: number;
-    healthy: number;
-    warning: number;
-    critical: number;
+    byStatus: {
+      healthy: number;
+      warning: number;
+      critical: number;
+      failed: number;
+    };
+    healthyRate: string;
   };
 }
 
 export function HealthStats({ stats }: HealthStatsProps) {
-  const healthyRate = stats.total > 0 
-    ? ((stats.healthy / stats.total) * 100).toFixed(1) 
-    : '0';
+  const healthyRate = stats.healthyRate || '0';
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -37,7 +39,7 @@ export function HealthStats({ stats }: HealthStatsProps) {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-green-600">
-            {stats.healthy}
+            {stats.byStatus.healthy}
           </div>
           <p className="text-xs text-muted-foreground">
             {healthyRate}% sin problemas
@@ -52,7 +54,7 @@ export function HealthStats({ stats }: HealthStatsProps) {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-yellow-600">
-            {stats.warning}
+            {stats.byStatus.warning}
           </div>
           <p className="text-xs text-muted-foreground">
             Requieren atención
@@ -67,7 +69,7 @@ export function HealthStats({ stats }: HealthStatsProps) {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-red-600">
-            {stats.critical}
+            {stats.byStatus.critical}
           </div>
           <p className="text-xs text-muted-foreground">
             Atención inmediata
